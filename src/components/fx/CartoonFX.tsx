@@ -1,0 +1,186 @@
+import { useEffect, useRef } from 'react';
+
+interface SpeedLinesCanvasProps {
+  active?: boolean;
+  color?: string;
+  density?: number;
+  className?: string;
+}
+
+export function SpeedLinesCanvas({
+  active = true,
+  color = '#FFFDF4',
+  density = 46,
+  className = '',
+}: SpeedLinesCanvasProps) {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas || !active) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let rafId = 0;
+    const resize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = canvas.offsetWidth * dpr;
+      canvas.height = canvas.offsetHeight * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resize();
+    window.addEventListener('resize', resize);
+
+    const lines = Array.from({ length: density }, (_, i) => ({
+      angle: (i / density) * Math.PI * 2 + Math.random() * 0.15,
+      dist: 0.22 + Math.random() * 0.4,
+      speed: 0.018 + Math.random() * 0.03,
+      width: 1.5 + Math.random() * 3.5,
+      len: 0.18 + Math.random() * 0.35,
+    }));
+
+    const render = () => {
+      const w = canvas.offsetWidth;
+      const h = canvas.offsetHeight;
+      ctx.clearRect(0, 0, w, h);
+      const cx = w / 2;
+      const cy = h / 2;
+      const maxR = Math.hypot(cx, cy);
+
+      ctx.strokeStyle = color;
+      ctx.lineCap = 'round';
+      for (const line of lines) {
+        line.dist += line.speed;
+        if (line.dist > 1) line.dist = 0.18 + Math.random() * 0.15;
+        const r1 = line.dist * maxR;
+        const r2 = (line.dist + line.len) * maxR;
+        ctx.globalAlpha = Math.max(0, 1 - line.dist) * 0.72;
+        ctx.lineWidth = line.width;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(line.angle) * r1, cy + Math.sin(line.angle) * r1);
+        ctx.lineTo(cx + Math.cos(line.angle) * r2, cy + Math.sin(line.angle) * r2);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+      rafId = requestAnimationFrame(render);
+    };
+
+    rafId = requestAnimationFrame(render);
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('resize', resize);
+    };
+  }, [active, color, density]);
+
+  return <canvas ref={canvasRef} className={`pointer-events-none ${className}`} />;
+}
+
+interface AmbientParticlesCanvasProps {
+  mode: 'leaves' | 'fireflies' | 'sparks';
+  paused?: boolean;
+  className?: string;
+}
+
+export function AmbientParticlesCanvas({
+  mode,
+  paused = false,
+  className = '',
+}: AmbientParticlesCanvasProps) {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas || paused) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let rafId = 0;
+    const resize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = canvas.offsetWidth * dpr;
+      canvas.height = canvas.offsetHeight * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resize();
+    window.addEventListener('resize', resize);
+
+    const count = mode === 'fireflies' ? 38 : 24;
+    const particles = Array.from({ length: count }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      vx: mode === 'leaves' ? 0.0007 + Math.random() * 0.0009 : (Math.random() - 0.5) * 0.0006,
+      vy: mode === 'leaves' ? 0.0005 + Math.random() * 0.0008 : -0.0003 - Math.random() * 0.0005,
+      size: mode === 'fireflies' ? 2 + Math.random() * 3.5 : 5 + Math.random() * 6,
+      phase: Math.random() * Math.PI * 2,
+      color:
+        mode === 'leaves'
+          ? Math.random() > 0.45
+            ? '#49DCAB'
+            : '#FFD52E'
+          : mode === 'sparks'
+          ? Math.random() > 0.5
+            ? '#FFD52E'
+            : '#27B9F2'
+          : '#FFD52E',
+    }));
+
+    const render = (time: number) => {
+      const w = canvas.offsetWidth;
+      const h = canvas.offsetHeight;
+      ctx.clearRect(0, 0, w, h);
+
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy + Math.sin(time * 0.002 + p.phase) * 0.00025;
+        if (p.x > 1.05) p.x = -0.05;
+        if (p.x < -0.05) p.x = 1.05;
+        if (p.y > 1.05) p.y = -0.05;
+        if (p.y < -0.05) p.y = 1.05;
+
+        const px = p.x * w;
+        const py = p.y * h;
+
+        if (mode === 'fireflies') {
+          const glow = 0.4 + 0.6 * Math.abs(Math.sin(time * 0.003 + p.phase));
+          ctx.globalAlpha = glow;
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(px, py, p.size * 2.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#FFFDF4';
+          ctx.beginPath();
+          ctx.arc(px, py, p.size * 0.85, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (mode === 'leaves') {
+          ctx.save();
+          ctx.translate(px, py);
+          ctx.rotate(time * 0.0018 + p.phase);
+          ctx.fillStyle = p.color;
+          ctx.strokeStyle = '#101D3D';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, p.size, p.size * 0.48, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        } else {
+          ctx.fillStyle = p.color;
+          ctx.globalAlpha = 0.75;
+          ctx.beginPath();
+          ctx.arc(px, py, p.size * 0.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.globalAlpha = 1;
+      rafId = requestAnimationFrame(render);
+    };
+
+    rafId = requestAnimationFrame(render);
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('resize', resize);
+    };
+  }, [mode, paused]);
+
+  return <canvas ref={canvasRef} className={`pointer-events-none ${className}`} />;
+}

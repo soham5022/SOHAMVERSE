@@ -1,0 +1,133 @@
+@import "tailwindcss";
+
+@theme {
+  --color-yellow-cream: #fffdf0;
+  --color-yellow-butter: #fef3c7;
+  --color-yellow-marigold: #fde68a;
+  --color-yellow-sun: #ffd52e;
+  --color-yellow-gold: #f5b700;
+  --color-amber-deep: #d97706;
+  --color-ink-espresso: #1c1406;
+  --color-ink-umber: #4a3b18;
+
+  --font-display: "Bebas Neue", "Bangers", Impact, sans-serif;
+  --font-heading: "Space Grotesk", "Outfit", system-ui, sans-serif;
+  --font-body: "Nunito", system-ui, sans-serif;
+}
+
+@layer base {
+  html,
+  body {
+    overflow-x: hidden;
+    background-color: #fffdf0;
+    color: #1c1406;
+    font-family: var(--font-body);
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: 0.05em;
+}
+
+.font-heading {
+  font-family: "Space Grotesk", "Outfit", system-ui, sans-serif;
+}
+
+/* True Golden Glassmorphism + Tactile Paper Layering */
+.yellow-glass-card {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 253, 244, 0.72),
+    rgba(254, 243, 199, 0.45)
+  );
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  outline: 1px solid rgba(217, 119, 6, 0.22);
+  box-shadow:
+    0 24px 60px rgba(161, 98, 7, 0.14),
+    inset 0 1px 1px rgba(255, 255, 255, 0.9),
+    inset 0 -8px 24px rgba(253, 224, 71, 0.12);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  border-radius: 1.75rem;
+}
+
+.paper-note-card {
+  background: #fffdf5;
+  border: 1px solid rgba(180, 83, 9, 0.22);
+  box-shadow:
+    0 14px 30px rgba(120, 72, 6, 0.12),
+    3px 3px 0 rgba(245, 158, 11, 0.28);
+  border-radius: 1rem;
+}
+
+.yellow-nav-pill {
+  background: rgba(255, 252, 235, 0.76);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  outline: 1px solid rgba(217, 119, 6, 0.22);
+  box-shadow: 0 12px 32px rgba(161, 98, 7, 0.12);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+}
+
+.yellow-btn {
+  border: 1px solid rgba(180, 83, 9, 0.35);
+  box-shadow: 0 10px 24px rgba(180, 83, 9, 0.16);
+  transition:
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.22s ease,
+    background-color 0.22s ease;
+  cursor: pointer;
+}
+
+.yellow-btn:hover {
+  transform: translateY(-2px) scale(1.025);
+  box-shadow: 0 16px 32px rgba(180, 83, 9, 0.24);
+}
+
+.yellow-btn:active {
+  transform: translateY(1px) scale(0.98);
+}
+
+.gold-hero-shadow {
+  text-shadow: 0 8px 32px rgba(245, 183, 0, 0.45);
+}
+
+/* Subtle dot-grid sketchbook texture */
+.sketch-grid-bg {
+  background-image: radial-gradient(rgba(180, 83, 9, 0.14) 1.1px, transparent 1.1px);
+  background-size: 22px 22px;
+}
+
+@keyframes copterSpin {
+  0% { transform: scaleX(1); }
+  50% { transform: scaleX(0.14); }
+  100% { transform: scaleX(1); }
+}
+
+@keyframes paperDrift {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(-3deg); }
+  50% { transform: translate3d(12px, -14px, 0) rotate(4deg); }
+}
+
+.animate-copter {
+  animation: copterSpin 0.15s linear infinite;
+}
+
+.animate-paper-drift {
+  animation: paperDrift 6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-copter,
+  .animate-paper-drift {
+    animation: none !important;
+  }
+}

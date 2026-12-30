@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="16" fill="#101D3D"/>
+  <rect x="4" y="4" width="56" height="56" rx="13" fill="#FFD52E" stroke="#101D3D" stroke-width="3"/>
+  <path d="M29 18L15 24l3 7 8-3-4 18h10l3-15 6 15h10l-4-28-10 4-3-4z" fill="#101D3D"/>
+  <text x="12" y="44" font-family="Impact, Arial Black, sans-serif" font-size="29" font-weight="900" fill="#27B9F2" stroke="#101D3D" stroke-width="3" paint-order="stroke">SM</text>
+</svg>
