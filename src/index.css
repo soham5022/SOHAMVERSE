@@ -34,76 +34,58 @@
 
 .font-display {
   font-family: var(--font-display);
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
 }
 
 .font-heading {
   font-family: "Space Grotesk", "Outfit", system-ui, sans-serif;
 }
 
-/* True Golden Glassmorphism + Tactile Paper Layering */
-.yellow-glass-card {
-  background: linear-gradient(
-    145deg,
-    rgba(255, 253, 244, 0.72),
-    rgba(254, 243, 199, 0.45)
-  );
-  border: 1px solid rgba(255, 255, 255, 0.78);
-  outline: 1px solid rgba(217, 119, 6, 0.22);
-  box-shadow:
-    0 24px 60px rgba(161, 98, 7, 0.14),
-    inset 0 1px 1px rgba(255, 255, 255, 0.9),
-    inset 0 -8px 24px rgba(253, 224, 71, 0.12);
-  backdrop-filter: blur(22px) saturate(150%);
-  -webkit-backdrop-filter: blur(22px) saturate(150%);
-  border-radius: 1.75rem;
+/* Editorial Architecture Utilities (Zero Boxy SaaS Card Clutter) */
+.editorial-rule {
+  border-color: rgba(28, 20, 6, 0.18);
 }
 
-.paper-note-card {
-  background: #fffdf5;
-  border: 1px solid rgba(180, 83, 9, 0.22);
-  box-shadow:
-    0 14px 30px rgba(120, 72, 6, 0.12),
-    3px 3px 0 rgba(245, 158, 11, 0.28);
-  border-radius: 1rem;
+.ink-stamp {
+  border: 1.5px solid #1c1406;
+  padding: 0.25rem 0.75rem;
+  font-family: "Space Grotesk", sans-serif;
+  font-weight: 800;
+  font-size: 0.68rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
 }
 
-.yellow-nav-pill {
-  background: rgba(255, 252, 235, 0.76);
-  border: 1px solid rgba(255, 255, 255, 0.85);
-  outline: 1px solid rgba(217, 119, 6, 0.22);
-  box-shadow: 0 12px 32px rgba(161, 98, 7, 0.12);
-  backdrop-filter: blur(20px) saturate(140%);
-  -webkit-backdrop-filter: blur(20px) saturate(140%);
-}
-
-.yellow-btn {
-  border: 1px solid rgba(180, 83, 9, 0.35);
-  box-shadow: 0 10px 24px rgba(180, 83, 9, 0.16);
-  transition:
-    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.22s ease,
-    background-color 0.22s ease;
+.editorial-action {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
   cursor: pointer;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s ease;
 }
 
-.yellow-btn:hover {
-  transform: translateY(-2px) scale(1.025);
-  box-shadow: 0 16px 32px rgba(180, 83, 9, 0.24);
-}
-
-.yellow-btn:active {
-  transform: translateY(1px) scale(0.98);
+.editorial-action:hover {
+  transform: translateY(-1px);
 }
 
 .gold-hero-shadow {
-  text-shadow: 0 8px 32px rgba(245, 183, 0, 0.45);
+  text-shadow: 0 10px 38px rgba(217, 119, 6, 0.35);
 }
 
-/* Subtle dot-grid sketchbook texture */
 .sketch-grid-bg {
-  background-image: radial-gradient(rgba(180, 83, 9, 0.14) 1.1px, transparent 1.1px);
-  background-size: 22px 22px;
+  background-image: radial-gradient(rgba(180, 83, 9, 0.14) 1px, transparent 1px);
+  background-size: 26px 26px;
+}
+
+.modal-vellum {
+  background: rgba(255, 253, 244, 0.96);
+  border: 1.5px solid #1c1406;
+  box-shadow: 0 30px 90px rgba(28, 20, 6, 0.28);
+  backdrop-filter: blur(18px);
 }
 
 @keyframes copterSpin {
@@ -114,7 +96,7 @@
 
 @keyframes paperDrift {
   0%, 100% { transform: translate3d(0, 0, 0) rotate(-3deg); }
-  50% { transform: translate3d(12px, -14px, 0) rotate(4deg); }
+  50% { transform: translate3d(10px, -12px, 0) rotate(4deg); }
 }
 
 .animate-copter {

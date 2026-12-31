@@ -1,19 +1,21 @@
 # SOHAMVERSE — Asset Manifest
 
 ## 1. Intro Video (`public/assets/intro/`)
-- `pokeball_effect.mp4` (`1920x1080`, `5.93s`) — WebGL chroma-keyed playback followed by black screen, blue-white plasma light burst, and synced warm golden fade into the homepage.
+- `pokeball_effect.mp4` (`1920x1080`, `5.93s`) — WebGL chroma-keyed playback followed by black screen, blue-white plasma flare, and synced golden light reveal.
 
-## 2. Continuous Background & Edge Transparent Cartoon Sprites (`public/assets/cartoons/sprites/`)
-Rendered purely in the background and screen edges via `CartoonAmbientStage.tsx` (zero framed boxes inside Soham's ideas/projects):
-- `doraemon.png` — Transparent Doraemon flying continuously across the sky with a spinning animated Bamboo Copter.
-- `shinchan.png` — Transparent Shinchan peeking sideways from the right screen margin.
-- `tom-and-jerry.png` — Transparent Tom & Jerry peeking and scurrying along the bottom-left edge.
-- `motu.png`, `patlu.png` — Transparent Motu & Patlu jogging continuously along the background horizon.
-- `chhota-bheem-solo.png` — Transparent Chhota Bheem leaping cheerfully in the background margin.
-- `sharko.png` — Transparent Sharko leaping along the bottom-right margin.
-- `poke-moltres.png` — Transparent Moltres soaring across the upper background sky.
-- `ash-throw.png` — HD transparent frame extracted from `pokeball_effect.mp4` floating on the background flank.
-- `yellow-ranger.png` — Transparent Yellow Power Ranger Super Megaforce cameo on the background flank.
+## 2. 12-FPS Animated 6-Frame RGBA Sprite Sheets (`public/assets/sprites-v2/`)
+Ingested from `Sohamverse-Sprites-v2.zip` (`1536x1024 RGBA`, `3x2` `512x512` tiles converted to compressed WebPs) and driven by `SpriteSheetCanvas.tsx`:
+- `doraemon_fly_sheet.webp` — Doraemon flying with Bamboo Copter (`HeroSkyActors`).
+- `alternates/gryphon_fly_sheet.webp` — Winged Gryphon soaring (`HeroSkyActors`).
+- `alternates/pulse_action_sheet.webp` — Wrist-gadget hero pose (`HeroSkyActors`).
+- `shinchan_dance_sheet.webp` — Shinchan cheeky wiggle dance (`StoryActors`).
+- `bheem_jump_sheet.webp` — Chhota Bheem leap & punch (`StoryActors`).
+- `ben10_action_sheet.webp` — Ben 10 Alien Force rotating watch dial (`SuperpowerActors`).
+- `power_rangers_sheet.webp` — Super Megaforce Red & Yellow Rangers morphing (`SuperpowerActors`).
+- `motu_patlu_run_sheet.webp` — Motu & Patlu running together (`AdventuresActors`).
+- `alternates/spark_run_sheet.webp` — Electric Spark runner (`AdventuresActors`).
+- `alternates/cat_chipmunk_chase_sheet.webp` — Slapstick chase cycle (`AchievementsActors`).
+- `zig_sharko_sheet.webp` — Zig & Sharko running across twilight horizon (`ContactActors`).
 
-## 3. Case Study & Vault Visuals (`public/assets/scenes/` & `public/assets/concept/`)
-- Project Case Study modal banners (`scene-island-credlook.webp`, `scene-island-sportxtreme.webp`, `scene-island-tracenet.webp`, `scene-island-padayatra.webp`, `SankalpAcademyBackdrop`) and `concept-*` sheets inside Studio Vault.
+## 3. Project Environments & Studio Vault (`public/assets/scenes/` & `public/assets/concept/`)
+- Project island artwork plates & case-study banners + `concept-*` studio concept sheets.

@@ -3,9 +3,7 @@ import {
   Mail,
   Copy,
   Check,
-  Github,
-  Linkedin,
-  FileText,
+  ArrowUpRight,
   RotateCcw,
   ArrowUp,
   Sparkles,
@@ -15,7 +13,6 @@ import { PROFILE_DATA } from '../../data/portfolioData';
 import { AmbientParticlesCanvas } from '../fx/CartoonFX';
 import { CollectibleOrb } from '../fx/CollectibleOrb';
 import { KineticReveal, KineticWordDrop } from '../fx/KineticText';
-import { TiltGlassCard } from '../fx/TiltGlassCard';
 import { ContactActors } from '../characters/CartoonSectionActors';
 import { soundEngine } from '../../audio/soundEngine';
 
@@ -49,7 +46,7 @@ export function SunsetContact({
   return (
     <section
       id="contact"
-      className="relative min-h-[90dvh] pt-24 pb-16 px-4 sm:px-8 overflow-hidden flex flex-col justify-between"
+      className="relative min-h-[92dvh] pt-28 pb-16 px-5 sm:px-10 overflow-hidden flex flex-col justify-between"
       style={{
         background: 'linear-gradient(180deg, #FDE047 0%, #F59E0B 48%, #78350F 86%, #1C1406 100%)',
       }}
@@ -61,121 +58,134 @@ export function SunsetContact({
         className="absolute inset-0 w-full h-full z-10 pointer-events-none"
       />
 
-      <button
-        type="button"
-        onClick={() => {
-          soundEngine.play('starWish', 0.65);
-          setWishSent(true);
-          window.setTimeout(() => setWishSent(false), 2200);
-        }}
-        className="absolute top-24 right-[8%] z-20 flex items-center gap-1.5 rounded-full yellow-nav-pill px-3.5 py-1.5 text-xs font-bold text-[#1C1406] cursor-pointer hover:scale-105 transition-transform"
-      >
-        <Sparkles className="w-3.5 h-3.5 text-[#EA580C]" />
-        <span>{wishSent ? 'Paper Wish Launched!' : 'Send Paper Wish ★'}</span>
-      </button>
-
-      <div className="relative z-20 mx-auto max-w-5xl w-full">
-        <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
+      <div className="relative z-20 mx-auto max-w-[1440px] w-full">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#1C1406]/25 pb-4 mb-12">
           <KineticReveal direction="left">
             <span className="text-xs font-extrabold uppercase tracking-[0.28em] text-[#1C1406]">
-              FINAL CHAPTER // LAUNCHPAD &amp; CREDITS
+              FINAL CHAPTER // OPEN HORIZON
             </span>
           </KineticReveal>
 
-          <CollectibleOrb
-            id="shard-sunset"
-            label="Golden Finale Star Shard"
-            collected={collected}
-            onCollect={onCollect}
-          />
+          <div className="flex items-center gap-4">
+            <button
+              type="button"
+              onClick={() => {
+                soundEngine.play('starWish', 0.65);
+                setWishSent(true);
+                window.setTimeout(() => setWishSent(false), 2200);
+              }}
+              className="ink-stamp bg-[#FFFDF0]/85 text-[#1C1406] cursor-pointer hover:bg-[#FFD52E]"
+            >
+              <Sparkles className="w-3.5 h-3.5 text-[#EA580C]" />
+              <span>{wishSent ? 'Paper Wish Launched!' : 'Paper Firefly Wish'}</span>
+            </button>
+
+            <CollectibleOrb
+              id="shard-sunset"
+              label="Golden Finale Star Shard"
+              collected={collected}
+              onCollect={onCollect}
+            />
+          </div>
         </div>
 
-        <KineticReveal direction="up" delay={0.1}>
-          <TiltGlassCard className="p-7 sm:p-11">
-            <div className="flex items-start justify-between gap-4">
-              <h2 className="font-display text-4xl sm:text-6xl text-[#1C1406] leading-none">
-                <KineticWordDrop text="EVERY ADVENTURE STARTS SOMEWHERE." />
-                <span className="block text-[#D97706] mt-1">
-                  <KineticWordDrop text="MAYBE OUR NEXT ONE STARTS HERE." />
-                </span>
-              </h2>
-              <Send className="hidden sm:block w-10 h-10 text-[#EA580C] animate-paper-drift shrink-0" />
-            </div>
+        {/* DIRECT CANVAS CONTACT COMPOSITION (Zero Rectangular Card Box!) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-end">
+          <div className="lg:col-span-8">
+            <h2 className="font-display text-5xl sm:text-7xl lg:text-8xl text-[#1C1406] leading-[0.86]">
+              <KineticWordDrop text="EVERY ADVENTURE STARTS SOMEWHERE." />
+              <span className="block text-[#FFFDF0] mt-2 drop-shadow-[0_6px_24px_rgba(28,20,6,0.35)]">
+                <KineticWordDrop text="MAYBE OUR NEXT ONE STARTS HERE." />
+              </span>
+            </h2>
 
-            <p className="mt-4 text-base sm:text-lg font-semibold text-[#4A3B18] max-w-xl">
-              Open to software engineering internships, full-stack collaborations, AI/ML builds, and creative developer projects.
+            <p className="mt-6 text-lg sm:text-xl font-bold text-[#1C1406]/85 max-w-2xl">
+              Open to software engineering internships, full-stack collaborations, AI/ML builds, and ambitious creative products.
             </p>
+          </div>
 
-            <div className="mt-7 flex flex-wrap gap-3">
-              <button
-                type="button"
-                onClick={handleCopyEmail}
-                className="yellow-btn flex items-center gap-2 rounded-xl bg-[#FFD52E] px-4 py-2.5 text-xs sm:text-sm font-bold text-[#1C1406]"
-              >
-                {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-                <span>{copied ? 'Copied Email!' : PROFILE_DATA.contact.email}</span>
-              </button>
+          <div className="lg:col-span-4 flex lg:justify-end">
+            <Send className="w-16 h-16 text-[#FFFDF0] animate-paper-drift opacity-80" />
+          </div>
+        </div>
 
-              <a
-                href={`mailto:${PROFILE_DATA.contact.email}?subject=Hello%20Soham%20—%20From%20SOHAMVERSE`}
-                className="yellow-btn flex items-center gap-2 rounded-xl bg-[#1C1406] px-4 py-2.5 text-xs sm:text-sm font-bold text-[#FFD52E]"
-              >
-                <Mail className="w-4 h-4" />
-                <span>Send Email</span>
-              </a>
+        {/* Single Horizontal Horizon Line + Raw Editorial Action Links */}
+        <div className="mt-12 pt-8 border-t-2 border-[#1C1406] flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+          <button
+            type="button"
+            onClick={handleCopyEmail}
+            className="editorial-action text-left group"
+          >
+            <span className="font-display text-3xl sm:text-5xl text-[#FFFDF0] group-hover:text-[#FFD52E] transition-colors break-all">
+              {PROFILE_DATA.contact.email}
+            </span>
+            <span className="ink-stamp bg-[#FFD52E] text-[#1C1406] shrink-0">
+              {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+              <span>{copied ? 'COPIED' : 'COPY'}</span>
+            </span>
+          </button>
 
-              <a
-                href={PROFILE_DATA.contact.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="yellow-btn yellow-nav-pill flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs sm:text-sm font-bold text-[#1C1406]"
-              >
-                <Github className="w-4 h-4" />
-                <span>GitHub</span>
-              </a>
+          <div className="flex flex-wrap items-center gap-6 font-display text-2xl tracking-wider text-[#FFFDF0]">
+            <a
+              href={`mailto:${PROFILE_DATA.contact.email}?subject=Hello%20Soham%20—%20From%20SOHAMVERSE`}
+              className="editorial-action hover:text-[#FFD52E]"
+            >
+              <Mail className="w-4 h-4" />
+              <span>EMAIL</span>
+            </a>
 
-              <a
-                href={PROFILE_DATA.contact.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="yellow-btn yellow-nav-pill flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs sm:text-sm font-bold text-[#1C1406]"
-              >
-                <Linkedin className="w-4 h-4" />
-                <span>LinkedIn</span>
-              </a>
+            <a
+              href={PROFILE_DATA.contact.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="editorial-action hover:text-[#FFD52E]"
+            >
+              <span>GITHUB</span>
+              <ArrowUpRight className="w-4 h-4" />
+            </a>
 
-              <a
-                href={`mailto:${PROFILE_DATA.contact.email}?subject=Resume%20Request%20—%20Soham%20Magar`}
-                className="yellow-btn yellow-nav-pill flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs sm:text-sm font-bold text-[#4A3B18]"
-              >
-                <FileText className="w-4 h-4" />
-                <span>Request Résumé PDF</span>
-              </a>
-            </div>
+            <a
+              href={PROFILE_DATA.contact.linkedin}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="editorial-action hover:text-[#FFD52E]"
+            >
+              <span>LINKEDIN</span>
+              <ArrowUpRight className="w-4 h-4" />
+            </a>
 
-            <div className="mt-7 pt-5 border-t border-[#D97706]/25 flex flex-wrap gap-3">
-              <button
-                type="button"
-                onClick={onReplayIntro}
-                className="yellow-btn yellow-nav-pill flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold text-[#1C1406]"
-              >
-                <RotateCcw className="w-3.5 h-3.5" />
-                <span>Replay Intro Video</span>
-              </button>
+            <a
+              href={`mailto:${PROFILE_DATA.contact.email}?subject=Resume%20Request%20—%20Soham%20Magar`}
+              className="editorial-action hover:text-[#FFD52E]"
+            >
+              <span>RÉSUMÉ PDF</span>
+              <ArrowUpRight className="w-4 h-4" />
+            </a>
+          </div>
+        </div>
 
-              <button
-                type="button"
-                onClick={onBackToTop}
-                className="yellow-btn yellow-nav-pill flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold text-[#1C1406]"
-              >
-                <ArrowUp className="w-3.5 h-3.5" />
-                <span>Back to Beginning</span>
-              </button>
-            </div>
-          </TiltGlassCard>
-        </KineticReveal>
+        <div className="mt-8 flex flex-wrap gap-6 text-xs font-extrabold uppercase tracking-[0.2em] text-[#FEF3C7]">
+          <button
+            type="button"
+            onClick={onReplayIntro}
+            className="editorial-action hover:text-[#FFD52E]"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            <span>Replay Intro Video</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onBackToTop}
+            className="editorial-action hover:text-[#FFD52E]"
+          >
+            <ArrowUp className="w-3.5 h-3.5" />
+            <span>Back to Beginning</span>
+          </button>
+        </div>
       </div>
 
+      {/* Movie End Credits */}
       <footer className="relative z-20 mx-auto max-w-4xl w-full mt-16 pt-6 border-t border-[#FFFDF0]/20 text-center">
         <p className="font-display text-3xl sm:text-4xl tracking-[0.12em] text-[#FFD52E]">
           Created by Soham Magar.

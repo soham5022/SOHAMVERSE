@@ -30,7 +30,7 @@ export function CaseStudyModal({ episode, onClose }: CaseStudyModalProps) {
       onClick={onClose}
     >
       <div
-        className="yellow-glass-card relative w-full max-w-4xl max-h-[90vh] overflow-y-auto p-5 sm:p-8 text-[#1C1406]"
+        className="modal-vellum relative w-full max-w-4xl max-h-[90vh] overflow-y-auto p-6 sm:p-10 text-[#1C1406]"
         onClick={(e) => e.stopPropagation()}
       >
         <button
@@ -39,13 +39,13 @@ export function CaseStudyModal({ episode, onClose }: CaseStudyModalProps) {
             soundEngine.play('pop', 0.45);
             onClose();
           }}
-          className="yellow-btn sticky top-0 float-right z-20 rounded-xl bg-[#1C1406] p-2 text-[#FFD52E]"
+          className="editorial-action sticky top-0 float-right z-20 bg-[#1C1406] p-2.5 text-[#FFD52E]"
           aria-label="Close case study"
         >
           <X className="w-5 h-5" />
         </button>
 
-        <div className="relative h-52 sm:h-64 w-full overflow-hidden rounded-2xl border border-[#D97706]/30 mb-6 bg-[#1C1406]">
+        <div className="relative h-52 sm:h-64 w-full overflow-hidden border border-[#1C1406] mb-7 bg-[#1C1406]">
           {episode.environmentImage === 'bespoke:sankalp' ? (
             <SankalpAcademyBackdrop />
           ) : (
@@ -56,53 +56,53 @@ export function CaseStudyModal({ episode, onClose }: CaseStudyModalProps) {
             />
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-[#1C1406]/90 via-[#1C1406]/25 to-transparent" />
-          <div className="absolute bottom-4 left-4 right-4 flex flex-wrap items-end justify-between gap-2">
+          <div className="absolute bottom-4 left-5 right-5 flex flex-wrap items-end justify-between gap-2">
             <div>
-              <span className="inline-block rounded-full bg-[#FFD52E] px-3 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[#1C1406]">
+              <span className="ink-stamp bg-[#FFD52E] text-[#1C1406]">
                 {episode.episodeNumber} &bull; {episode.subtitle}
               </span>
-              <h3 className="mt-1 font-display text-3xl sm:text-5xl text-[#FFFDF0]">
+              <h3 className="mt-2 font-display text-3xl sm:text-5xl text-[#FFFDF0]">
                 {episode.title}
               </h3>
             </div>
-            <span className="rounded-full bg-[#FFFDF0] px-3 py-1 text-xs font-black text-[#1C1406]">
-              {episode.status.toUpperCase()}
+            <span className="ink-stamp bg-[#FFFDF0] text-[#1C1406]">
+              {episode.status}
             </span>
           </div>
         </div>
 
-        <p className="text-base sm:text-lg font-bold text-[#1C1406] leading-relaxed">
+        <p className="text-lg font-bold text-[#1C1406] leading-relaxed border-l-4 border-[#D97706] pl-4">
           {episode.shortIntro}
         </p>
 
-        <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="rounded-2xl border border-[#D97706]/30 bg-[#FFFDF0] p-4">
+        <div className="mt-7 grid grid-cols-1 md:grid-cols-2 gap-8 border-y border-[#1C1406]/20 py-6">
+          <div>
             <h4 className="font-display text-2xl text-[#EA580C]">THE CHALLENGE</h4>
-            <p className="mt-1.5 text-sm font-semibold text-[#4A3B18] leading-relaxed">
+            <p className="mt-2 text-sm font-semibold text-[#4A3B18] leading-relaxed">
               {episode.problemStatement}
             </p>
           </div>
-          <div className="rounded-2xl border border-[#D97706]/30 bg-[#FFFDF0] p-4">
+          <div>
             <h4 className="font-display text-2xl text-[#B45309]">THE SOLUTION</h4>
-            <p className="mt-1.5 text-sm font-semibold text-[#4A3B18] leading-relaxed">
+            <p className="mt-2 text-sm font-semibold text-[#4A3B18] leading-relaxed">
               {episode.solution}
             </p>
           </div>
         </div>
 
-        <div className="mt-4 rounded-2xl border border-[#D97706]/30 bg-[#FEF3C7]/60 p-4">
+        <div className="py-5 border-b border-[#1C1406]/20">
           <div className="flex items-center gap-2 font-display text-2xl text-[#1C1406]">
             <Cpu className="w-5 h-5 text-[#D97706]" />
             <h4>TECHNICAL IMPLEMENTATION</h4>
           </div>
-          <p className="mt-1.5 text-sm font-semibold text-[#4A3B18] leading-relaxed">
+          <p className="mt-2 text-sm font-semibold text-[#4A3B18] leading-relaxed">
             {episode.technicalImplementation}
           </p>
         </div>
 
-        <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
-            <h4 className="font-display text-2xl text-[#1C1406] mb-2">KEY FEATURES</h4>
+            <h4 className="font-display text-2xl text-[#1C1406] mb-3">KEY FEATURES</h4>
             <ul className="space-y-2">
               {episode.features.map((feat) => (
                 <li key={feat} className="flex items-center gap-2 text-sm font-bold text-[#4A3B18]">
@@ -113,37 +113,30 @@ export function CaseStudyModal({ episode, onClose }: CaseStudyModalProps) {
             </ul>
           </div>
           <div>
-            <div className="flex items-center gap-2 font-display text-2xl text-[#1C1406] mb-2">
+            <div className="flex items-center gap-2 font-display text-2xl text-[#1C1406] mb-3">
               <Layers className="w-5 h-5 text-[#D97706]" />
               <h4>TECHNOLOGY STACK</h4>
             </div>
-            <div className="flex flex-wrap gap-2">
-              {episode.stack.map((tech) => (
-                <span
-                  key={tech}
-                  className="rounded-lg bg-[#1C1406] px-3 py-1 text-xs font-bold text-[#FFD52E]"
-                >
-                  {tech}
-                </span>
-              ))}
+            <div className="text-sm font-black uppercase tracking-wider text-[#1C1406]">
+              {episode.stack.join('  /  ')}
             </div>
             <p className="mt-3 text-xs font-semibold text-[#78350F]">{episode.githubNote}</p>
           </div>
         </div>
 
-        <div className="mt-7 pt-5 border-t border-[#D97706]/25 flex flex-wrap items-center justify-between gap-3">
+        <div className="mt-8 pt-6 border-t border-[#1C1406]/25 flex flex-wrap items-center justify-between gap-4">
           {episode.liveUrl ? (
             <a
               href={episode.liveUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="yellow-btn inline-flex items-center gap-2 rounded-xl bg-[#FFD52E] px-5 py-2.5 font-display text-2xl text-[#1C1406]"
+              className="editorial-action bg-[#1C1406] px-6 py-3 font-display text-2xl text-[#FFD52E]"
             >
               <span>VISIT LIVE DEPLOYMENT</span>
               <ExternalLink className="w-4 h-4" />
             </a>
           ) : (
-            <span className="rounded-xl border border-[#D97706]/30 bg-[#FFFDF0] px-4 py-2 text-xs font-bold text-[#78350F]">
+            <span className="text-xs font-bold uppercase tracking-widest text-[#78350F]">
               {episode.githubNote}
             </span>
           )}
@@ -151,9 +144,9 @@ export function CaseStudyModal({ episode, onClose }: CaseStudyModalProps) {
           <button
             type="button"
             onClick={onClose}
-            className="yellow-btn yellow-nav-pill rounded-xl px-4 py-2 text-xs font-bold text-[#1C1406]"
+            className="editorial-action text-xs font-extrabold uppercase tracking-widest border-b border-[#1C1406] pb-0.5 text-[#1C1406]"
           >
-            Close Episode
+            Close Case Study
           </button>
         </div>
       </div>

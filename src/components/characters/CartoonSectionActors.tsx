@@ -1,48 +1,44 @@
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
+import { SpriteSheetCanvas } from './SpriteSheetCanvas';
 
 /**
- * Section-scoped continuously animated transparent cartoon actors.
- * Distributed across different pages/sections (never pinned fixed on every screen).
+ * Section-scoped 12-FPS animated sprite actors from Sohamverse-Sprites-v2.
+ * Each character inhabits a distinct chapter with continuous motion trajectories.
  */
 export function HeroSkyActors() {
   const doraemonRef = useRef<HTMLDivElement>(null);
-  const moltresRef = useRef<HTMLDivElement>(null);
-  const ashRef = useRef<HTMLDivElement>(null);
+  const gryphonRef = useRef<HTMLDivElement>(null);
+  const pulseRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const ctx = gsap.context(() => {
       if (doraemonRef.current) {
         gsap.fromTo(
           doraemonRef.current,
-          { x: '-12vw', y: 0, rotation: 7 },
-          { x: '108vw', y: 36, rotation: -5, duration: 20, repeat: -1, ease: 'none' }
+          { x: '-14vw', y: 0 },
+          { x: '108vw', y: 34, duration: 18, repeat: -1, ease: 'none' }
         );
         gsap.to(doraemonRef.current, {
-          y: '+=20',
-          duration: 1.7,
+          y: '+=18',
+          duration: 1.8,
           repeat: -1,
           yoyo: true,
           ease: 'sine.inOut',
         });
       }
 
-      if (moltresRef.current) {
-        gsap.to(moltresRef.current, {
-          y: -18,
-          x: -14,
-          rotation: 3,
-          duration: 2.8,
-          repeat: -1,
-          yoyo: true,
-          ease: 'sine.inOut',
-        });
+      if (gryphonRef.current) {
+        gsap.fromTo(
+          gryphonRef.current,
+          { x: '106vw', y: 12 },
+          { x: '-18vw', y: -8, duration: 21, repeat: -1, ease: 'none' }
+        );
       }
 
-      if (ashRef.current) {
-        gsap.to(ashRef.current, {
-          y: -14,
-          rotation: -2,
+      if (pulseRef.current) {
+        gsap.to(pulseRef.current, {
+          y: -8,
           duration: 2.4,
           repeat: -1,
           yoyo: true,
@@ -55,23 +51,35 @@ export function HeroSkyActors() {
 
   return (
     <div className="pointer-events-none absolute inset-0 overflow-hidden select-none z-10" aria-hidden="true">
-      {/* Doraemon flying high in upper sky gap above hero title */}
-      <div ref={doraemonRef} className="absolute top-16 left-0 w-20 sm:w-24 opacity-90">
-        <div className="mx-auto flex flex-col items-center -mb-2 relative z-10">
-          <div className="w-12 sm:w-14 h-1.5 rounded-full bg-[#F59E0B] border border-[#1C1406] animate-copter" />
-          <div className="w-1.5 h-2.5 bg-[#78350F]" />
-        </div>
-        <img src="/assets/cartoons/sprites/doraemon.png" alt="" className="w-full h-auto" />
+      {/* Doraemon flying left-to-right across upper sky with spinning bamboo copter */}
+      <div ref={doraemonRef} className="absolute top-14 left-0 w-28 sm:w-36">
+        <SpriteSheetCanvas
+          src="/assets/sprites-v2/doraemon_fly_sheet.webp"
+          alt="Doraemon flying with bamboo copter"
+          fps={12}
+          className="w-full h-auto"
+        />
       </div>
 
-      {/* Moltres soaring top-right */}
-      <div ref={moltresRef} className="hidden md:block absolute top-24 right-8 w-28 opacity-80">
-        <img src="/assets/cartoons/sprites/poke-moltres.png" alt="" className="w-full h-auto" />
+      {/* Winged Gryphon soaring across high sky */}
+      <div ref={gryphonRef} className="hidden md:block absolute top-24 left-0 w-32 sm:w-40 opacity-85">
+        <SpriteSheetCanvas
+          src="/assets/sprites-v2/alternates/gryphon_fly_sheet.webp"
+          alt="Gryphon flying across sky"
+          fps={12}
+          flipX
+          className="w-full h-auto"
+        />
       </div>
 
-      {/* Ash Ketchum bottom-right subtle hero cameo */}
-      <div ref={ashRef} className="hidden lg:block absolute bottom-8 right-10 w-36 opacity-55">
-        <img src="/assets/cartoons/sprites/ash-throw.png" alt="" className="w-full h-auto" />
+      {/* Pulse hero activating wrist device in open lower-center/right negative space */}
+      <div ref={pulseRef} className="hidden xl:block absolute bottom-6 right-10 w-36 opacity-85">
+        <SpriteSheetCanvas
+          src="/assets/sprites-v2/alternates/pulse_action_sheet.webp"
+          alt="Animated wrist gadget hero"
+          fps={10}
+          className="w-full h-auto"
+        />
       </div>
     </div>
   );
@@ -84,16 +92,15 @@ export function StoryActors() {
   useEffect(() => {
     const ctx = gsap.context(() => {
       if (shinchanRef.current) {
-        const tl = gsap.timeline({ repeat: -1, repeatDelay: 2.0 });
-        tl.fromTo(shinchanRef.current, { x: 96, rotation: -20 }, { x: 12, rotation: -14, duration: 0.85, ease: 'back.out(1.6)' })
-          .to(shinchanRef.current, { rotation: -22, duration: 0.45, yoyo: true, repeat: 3 })
-          .to(shinchanRef.current, { x: 100, duration: 0.75, ease: 'power2.in' });
+        const tl = gsap.timeline({ repeat: -1, repeatDelay: 1.8 });
+        tl.fromTo(shinchanRef.current, { x: 110 }, { x: 10, duration: 0.9, ease: 'back.out(1.5)' })
+          .to(shinchanRef.current, { x: 10, duration: 3.4 })
+          .to(shinchanRef.current, { x: 115, duration: 0.8, ease: 'power2.in' });
       }
       if (bheemRef.current) {
         gsap.to(bheemRef.current, {
-          y: -22,
-          rotation: 3,
-          duration: 1.6,
+          y: -14,
+          duration: 1.5,
           repeat: -1,
           yoyo: true,
           ease: 'sine.inOut',
@@ -105,25 +112,49 @@ export function StoryActors() {
 
   return (
     <div className="pointer-events-none absolute inset-0 overflow-hidden select-none z-10" aria-hidden="true">
-      <div ref={shinchanRef} className="absolute top-28 right-0 w-24 sm:w-28 opacity-90">
-        <img src="/assets/cartoons/sprites/shinchan.png" alt="" className="w-full h-auto" />
+      {/* Shinchan peeking and doing his 6-frame wiggle dance on right edge */}
+      <div ref={shinchanRef} className="absolute top-32 right-0 w-28 sm:w-36">
+        <SpriteSheetCanvas
+          src="/assets/sprites-v2/shinchan_dance_sheet.webp"
+          alt="Shinchan dancing playfully"
+          fps={12}
+          className="w-full h-auto"
+        />
       </div>
-      <div ref={bheemRef} className="hidden xl:block absolute bottom-12 left-4 w-24 opacity-70">
-        <img src="/assets/cartoons/sprites/chhota-bheem-solo.png" alt="" className="w-full h-auto" />
+
+      {/* Chhota Bheem leaping on left lower margin */}
+      <div ref={bheemRef} className="hidden xl:block absolute bottom-10 left-4 w-32 opacity-90">
+        <SpriteSheetCanvas
+          src="/assets/sprites-v2/bheem_jump_sheet.webp"
+          alt="Chhota Bheem jumping"
+          fps={12}
+          className="w-full h-auto"
+        />
       </div>
     </div>
   );
 }
 
 export function SuperpowerActors() {
-  const rangerRef = useRef<HTMLDivElement>(null);
+  const rangersRef = useRef<HTMLDivElement>(null);
+  const ben10Ref = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     const ctx = gsap.context(() => {
-      if (rangerRef.current) {
-        gsap.to(rangerRef.current, {
-          y: -16,
-          rotation: 2,
-          duration: 2.4,
+      if (rangersRef.current) {
+        gsap.to(rangersRef.current, {
+          y: -10,
+          duration: 2.2,
+          repeat: -1,
+          yoyo: true,
+          ease: 'sine.inOut',
+        });
+      }
+      if (ben10Ref.current) {
+        gsap.to(ben10Ref.current, {
+          y: -8,
+          rotation: 3,
+          duration: 2.0,
           repeat: -1,
           yoyo: true,
           ease: 'sine.inOut',
@@ -135,82 +166,134 @@ export function SuperpowerActors() {
 
   return (
     <div className="pointer-events-none absolute inset-0 overflow-hidden select-none z-10" aria-hidden="true">
-      <div ref={rangerRef} className="hidden lg:block absolute bottom-8 right-6 w-24 opacity-65">
-        <img src="/assets/cartoons/sprites/yellow-ranger.png" alt="" className="w-full h-auto" />
+      {/* Ben 10 rotating emerald badge on top-right flank */}
+      <div ref={ben10Ref} className="hidden md:block absolute top-28 right-8 w-24 sm:w-28 opacity-90">
+        <SpriteSheetCanvas
+          src="/assets/sprites-v2/ben10_action_sheet.webp"
+          alt="Ben 10 Alien Force animated badge"
+          fps={10}
+          className="w-full h-auto"
+        />
+      </div>
+
+      {/* Super Megaforce Power Rangers morphing on lower-right flank */}
+      <div ref={rangersRef} className="hidden lg:block absolute bottom-6 right-8 w-44 opacity-90">
+        <SpriteSheetCanvas
+          src="/assets/sprites-v2/power_rangers_sheet.webp"
+          alt="Power Rangers Super Megaforce morphing stances"
+          fps={10}
+          className="w-full h-auto"
+        />
       </div>
     </div>
   );
 }
 
 export function AdventuresActors() {
-  const motuRef = useRef<HTMLDivElement>(null);
-  const patluRef = useRef<HTMLDivElement>(null);
+  const motuPatluRef = useRef<HTMLDivElement>(null);
+  const sparkRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const ctx = gsap.context(() => {
-      if (motuRef.current && patluRef.current) {
-        gsap.fromTo(patluRef.current, { x: '-10vw' }, { x: '108vw', duration: 18, repeat: -1, ease: 'none' });
-        gsap.to(patluRef.current, { y: -14, duration: 0.45, repeat: -1, yoyo: true, ease: 'sine.inOut' });
-
-        gsap.fromTo(motuRef.current, { x: '-17vw' }, { x: '101vw', duration: 18, repeat: -1, ease: 'none' });
-        gsap.to(motuRef.current, { y: -12, duration: 0.55, repeat: -1, yoyo: true, ease: 'sine.inOut' });
+      if (motuPatluRef.current) {
+        gsap.fromTo(
+          motuPatluRef.current,
+          { x: '-16vw' },
+          { x: '108vw', duration: 17, repeat: -1, ease: 'none' }
+        );
+      }
+      if (sparkRef.current) {
+        gsap.fromTo(
+          sparkRef.current,
+          { x: '108vw' },
+          { x: '-14vw', duration: 13, repeat: -1, ease: 'none' }
+        );
       }
     });
     return () => ctx.revert();
   }, []);
 
   return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-2 h-28 overflow-hidden select-none z-10" aria-hidden="true">
-      <div ref={patluRef} className="absolute bottom-1 left-0 w-12 sm:w-16 opacity-80">
-        <img src="/assets/cartoons/sprites/patlu.png" alt="" className="w-full h-auto" />
+    <div className="pointer-events-none absolute inset-0 overflow-hidden select-none z-10" aria-hidden="true">
+      {/* Spark running playfully mid-section */}
+      <div ref={sparkRef} className="absolute top-[46%] left-0 w-24 sm:w-28 opacity-90">
+        <SpriteSheetCanvas
+          src="/assets/sprites-v2/alternates/spark_run_sheet.webp"
+          alt="Electric spark runner"
+          fps={14}
+          flipX
+          className="w-full h-auto"
+        />
       </div>
-      <div ref={motuRef} className="absolute bottom-1 left-0 w-14 sm:w-20 opacity-85">
-        <img src="/assets/cartoons/sprites/motu.png" alt="" className="w-full h-auto" />
+
+      {/* Motu & Patlu running together along lower edge */}
+      <div ref={motuPatluRef} className="absolute bottom-2 left-0 w-36 sm:w-44">
+        <SpriteSheetCanvas
+          src="/assets/sprites-v2/motu_patlu_run_sheet.webp"
+          alt="Motu and Patlu running"
+          fps={12}
+          className="w-full h-auto"
+        />
       </div>
     </div>
   );
 }
 
 export function AchievementsActors() {
-  const tjRef = useRef<HTMLDivElement>(null);
+  const chaseRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     const ctx = gsap.context(() => {
-      if (tjRef.current) {
-        const tl = gsap.timeline({ repeat: -1, repeatDelay: 1.5 });
-        tl.fromTo(tjRef.current, { y: 95, rotation: 4 }, { y: 6, rotation: -3, duration: 1.0, ease: 'back.out(1.7)' })
-          .to(tjRef.current, { x: 24, duration: 1.6, ease: 'sine.inOut' })
-          .to(tjRef.current, { y: 100, duration: 0.85, ease: 'power2.in' });
+      if (chaseRef.current) {
+        gsap.fromTo(
+          chaseRef.current,
+          { x: '-18vw' },
+          { x: '108vw', duration: 15, repeat: -1, ease: 'none' }
+        );
       }
     });
     return () => ctx.revert();
   }, []);
 
   return (
-    <div className="pointer-events-none absolute inset-0 overflow-hidden select-none z-10" aria-hidden="true">
-      <div ref={tjRef} className="absolute bottom-0 right-4 sm:right-10 w-28 sm:w-36 opacity-90">
-        <img src="/assets/cartoons/sprites/tom-and-jerry.png" alt="" className="w-full h-auto" />
+    <div className="pointer-events-none absolute inset-x-0 bottom-1 h-32 overflow-hidden select-none z-10" aria-hidden="true">
+      <div ref={chaseRef} className="absolute bottom-0 left-0 w-36 sm:w-44">
+        <SpriteSheetCanvas
+          src="/assets/sprites-v2/alternates/cat_chipmunk_chase_sheet.webp"
+          alt="Cat and chipmunk slapstick chase"
+          fps={12}
+          className="w-full h-auto"
+        />
       </div>
     </div>
   );
 }
 
 export function ContactActors() {
-  const sharkoRef = useRef<HTMLDivElement>(null);
+  const zigSharkoRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     const ctx = gsap.context(() => {
-      if (sharkoRef.current) {
-        const tl = gsap.timeline({ repeat: -1, repeatDelay: 2.5 });
-        tl.fromTo(sharkoRef.current, { y: 110, rotation: -12 }, { y: -12, rotation: 8, duration: 1.2, ease: 'power2.out' })
-          .to(sharkoRef.current, { y: 115, rotation: 20, duration: 1.1, ease: 'power2.in' });
+      if (zigSharkoRef.current) {
+        gsap.fromTo(
+          zigSharkoRef.current,
+          { x: '-18vw' },
+          { x: '108vw', duration: 16, repeat: -1, ease: 'none' }
+        );
       }
     });
     return () => ctx.revert();
   }, []);
 
   return (
-    <div className="pointer-events-none absolute inset-0 overflow-hidden select-none z-10" aria-hidden="true">
-      <div ref={sharkoRef} className="absolute bottom-0 left-6 sm:left-14 w-24 sm:w-32 opacity-85">
-        <img src="/assets/cartoons/sprites/sharko.png" alt="" className="w-full h-auto" />
+    <div className="pointer-events-none absolute inset-x-0 bottom-2 h-32 overflow-hidden select-none z-10" aria-hidden="true">
+      <div ref={zigSharkoRef} className="absolute bottom-0 left-0 w-36 sm:w-44">
+        <SpriteSheetCanvas
+          src="/assets/sprites-v2/zig_sharko_sheet.webp"
+          alt="Zig and Sharko running across horizon"
+          fps={12}
+          className="w-full h-auto"
+        />
       </div>
     </div>
   );

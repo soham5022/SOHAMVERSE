@@ -225,7 +225,7 @@ export function CinematicIntro({ onComplete }: CinematicIntroProps) {
             <button
               type="button"
               onClick={toggleVideoAudio}
-              className="yellow-btn rounded-full bg-black/70 border border-white/25 px-4 py-2 text-xs font-bold text-white flex items-center gap-2"
+              className="editorial-action rounded-full bg-black/75 border border-white/25 px-4 py-2 text-xs font-bold text-white flex items-center gap-2"
             >
               {videoMuted ? <VolumeX className="w-4 h-4 text-[#FFD52E]" /> : <Volume2 className="w-4 h-4 text-[#27B9F2]" />}
               <span>{videoMuted ? 'UNMUTE INTRO' : 'AUDIO LIVE'}</span>
@@ -234,7 +234,7 @@ export function CinematicIntro({ onComplete }: CinematicIntroProps) {
             <button
               type="button"
               onClick={finishAll}
-              className="yellow-btn rounded-full bg-black/70 border border-white/25 px-4 py-2 text-xs font-bold text-white flex items-center gap-1.5"
+              className="editorial-action rounded-full bg-black/75 border border-white/25 px-4 py-2 text-xs font-bold text-white flex items-center gap-1.5"
             >
               <span>SKIP</span>
               <FastForward className="w-3.5 h-3.5" />

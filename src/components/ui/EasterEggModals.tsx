@@ -27,38 +27,36 @@ export function TreasureChestModal({
       onClick={onClose}
     >
       <div
-        className="yellow-glass-card relative w-full max-w-5xl max-h-[90vh] overflow-y-auto p-5 sm:p-8 text-[#1C1406]"
+        className="modal-vellum relative w-full max-w-5xl max-h-[90vh] overflow-y-auto p-6 sm:p-8 text-[#1C1406]"
         onClick={(e) => e.stopPropagation()}
       >
         <button
           type="button"
           onClick={onClose}
-          className="yellow-btn float-right rounded-xl bg-[#1C1406] p-2 text-[#FFD52E]"
+          className="editorial-action float-right bg-[#1C1406] p-2.5 text-[#FFD52E]"
           aria-label="Close Studio Vault"
         >
           <X className="w-5 h-5" />
         </button>
 
-        <div className="inline-flex items-center gap-2 rounded-full bg-[#FFD52E] border border-[#B45309]/40 px-3 py-1 text-xs font-black text-[#1C1406]">
-          <Sparkles className="w-4 h-4" />
+        <span className="ink-stamp bg-[#FFD52E] text-[#1C1406]">
+          <Sparkles className="w-3.5 h-3.5" />
           <span>STUDIO VAULT UNLOCKED</span>
-        </div>
+        </span>
         <h3 className="mt-2 font-display text-4xl sm:text-5xl text-[#1C1406]">
           SOHAMVERSE CONCEPT ARCHIVE
         </h3>
 
-        <div className="mt-6 grid grid-cols-1 gap-6">
+        <div className="mt-6 space-y-8">
           {CONCEPT_ART_GALLERY.map((art) => (
-            <div key={art.id} className="rounded-2xl border border-[#D97706]/30 overflow-hidden bg-[#FFFDF0]">
+            <div key={art.id} className="border-t border-[#1C1406]/25 pt-5">
               <img
                 src={art.src}
                 alt={art.title}
-                className="w-full h-auto object-cover border-b border-[#D97706]/20"
+                className="w-full h-auto object-cover border border-[#1C1406]"
               />
-              <div className="p-4">
-                <h4 className="font-display text-2xl text-[#1C1406]">{art.title}</h4>
-                <p className="text-xs sm:text-sm font-semibold text-[#4A3B18]">{art.caption}</p>
-              </div>
+              <h4 className="font-display text-2xl text-[#1C1406] mt-3">{art.title}</h4>
+              <p className="text-xs sm:text-sm font-semibold text-[#4A3B18]">{art.caption}</p>
             </div>
           ))}
         </div>
@@ -92,22 +90,22 @@ export function BonusSceneModal({
       onClick={onClose}
     >
       <div
-        className="yellow-glass-card relative w-full max-w-2xl p-6 sm:p-8 text-[#1C1406]"
+        className="modal-vellum relative w-full max-w-2xl p-6 sm:p-8 text-[#1C1406]"
         onClick={(e) => e.stopPropagation()}
       >
         <button
           type="button"
           onClick={onClose}
-          className="yellow-btn float-right rounded-xl bg-[#1C1406] p-2 text-[#FFD52E]"
+          className="editorial-action float-right bg-[#1C1406] p-2.5 text-[#FFD52E]"
           aria-label="Close Bonus Scene"
         >
           <X className="w-5 h-5" />
         </button>
 
-        <div className="inline-flex items-center gap-2 rounded-full bg-[#FFD52E] border border-[#B45309]/40 px-3 py-1 text-xs font-black text-[#1C1406]">
-          <LockOpen className="w-4 h-4" />
+        <span className="ink-stamp bg-[#FFD52E] text-[#1C1406]">
+          <LockOpen className="w-3.5 h-3.5" />
           <span>SECRET SEQUENCE ACCEPTED</span>
-        </div>
+        </span>
 
         <h3 className="mt-3 font-display text-4xl sm:text-5xl text-[#1C1406]">
           MIDNIGHT CHAI &amp; BUILD LOGS
