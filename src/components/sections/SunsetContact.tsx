@@ -17,7 +17,7 @@ import {
   KineticWordDrop,
   ScrollCameraFrame,
 } from '../fx/KineticText';
-import { ContactActors } from '../characters/CartoonSectionActors';
+import { ContactActors, InteractiveTitleBuddy } from '../characters/CartoonSectionActors';
 import { Cameo } from '../characters/Cameo';
 import { soundEngine } from '../../audio/soundEngine';
 
@@ -36,6 +36,7 @@ export function SunsetContact({
 }: SunsetContactProps) {
   const [copied, setCopied] = useState(false);
   const [wishSent, setWishSent] = useState(false);
+  const [emailHovered, setEmailHovered] = useState(false);
 
   const handleCopyEmail = async () => {
     try {
@@ -56,6 +57,13 @@ export function SunsetContact({
         background: 'linear-gradient(180deg, #FDE047 0%, #F59E0B 48%, #78350F 86%, #1C1406 100%)',
       }}
     >
+      {/* Chapter 06 Distinct Environment: Sunlit Coastal Hilltop Bench */}
+      <img
+        src="/assets/scenes/scene-sunset-hilltop.webp"
+        alt=""
+        className="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-28 mix-blend-multiply z-0"
+      />
+
       <ContactActors />
 
       <AmbientParticlesCanvas
@@ -67,7 +75,7 @@ export function SunsetContact({
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#1C1406]/25 pb-4 mb-12">
           <KineticReveal direction="left">
             <span className="text-xs font-extrabold uppercase tracking-[0.28em] text-[#1C1406]">
-              FINAL CHAPTER // OPEN HORIZON
+              FINAL CHAPTER // ENVIRONMENT: SUNSET HILLTOP
             </span>
           </KineticReveal>
 
@@ -114,19 +122,33 @@ export function SunsetContact({
         </div>
 
         <div className="mt-12 pt-8 border-t-2 border-[#1C1406] flex flex-col lg:flex-row lg:items-center justify-between gap-8">
-          <button
-            type="button"
-            onClick={handleCopyEmail}
-            className="editorial-action text-left group"
-          >
-            <span className="font-display text-3xl sm:text-5xl text-[#FFFDF0] group-hover:text-[#FFD52E] transition-colors break-all">
-              {PROFILE_DATA.contact.email}
-            </span>
-            <span className="ink-stamp bg-[#FFD52E] text-[#1C1406] shrink-0">
-              {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-              <span>{copied ? 'COPIED' : 'COPY'}</span>
-            </span>
-          </button>
+          <div className="relative flex items-center gap-3 flex-wrap">
+            <button
+              type="button"
+              onMouseEnter={() => setEmailHovered(true)}
+              onMouseLeave={() => setEmailHovered(false)}
+              onFocus={() => setEmailHovered(true)}
+              onBlur={() => setEmailHovered(false)}
+              onClick={handleCopyEmail}
+              className="editorial-action text-left group"
+            >
+              <span className="font-display text-3xl sm:text-5xl text-[#FFFDF0] group-hover:text-[#FFD52E] transition-colors break-all">
+                {PROFILE_DATA.contact.email}
+              </span>
+              <span className="ink-stamp bg-[#FFD52E] text-[#1C1406] shrink-0">
+                {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                <span>{copied ? 'COPIED' : 'COPY'}</span>
+              </span>
+            </button>
+            <div className="hidden sm:block">
+              <InteractiveTitleBuddy
+                active={emailHovered}
+                cameoId="psyduck"
+                caption="Say hello!"
+                size={54}
+              />
+            </div>
+          </div>
 
           <div className="flex flex-wrap items-center gap-6 font-display text-2xl tracking-wider text-[#FFFDF0]">
             <a
@@ -188,7 +210,7 @@ export function SunsetContact({
         </div>
       </ScrollCameraFrame>
 
-      <footer className="relative z-20 mx-auto max-w-4xl w-full mt-16 pt-6 border-t border-[#FFFDF0]/20 text-center">
+      <footer className="relative z-20 mx-auto max-w-4xl w-full mt-16 pt-6 border-t border-[#FFFDF0]/25 text-center">
         {/* Tom & Jerry peeking flush atop the footer rule */}
         <div className="hidden sm:block absolute -top-[84px] right-4 pointer-events-none">
           <Cameo id="tom_jerry" size={108} />

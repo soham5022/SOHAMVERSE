@@ -9,7 +9,7 @@ import {
   ScrollCameraFrame,
 } from '../fx/KineticText';
 import { SkillCore3D } from '../fx/ThreeStages';
-import { SuperpowerActors } from '../characters/CartoonSectionActors';
+import { InteractiveTitleBuddy, SuperpowerActors } from '../characters/CartoonSectionActors';
 import { soundEngine } from '../../audio/soundEngine';
 
 interface SuperpowersChamberProps {
@@ -18,6 +18,14 @@ interface SuperpowersChamberProps {
 }
 
 const FORM_ICONS = [Code2, Server, Database, BrainCircuit, Terminal, Wrench];
+const FORM_BUDDY: Record<SuperpowerForm['id'], { cameoId: string; note: string }> = {
+  frontend: { cameoId: 'staryu', note: 'UI illusionist!' },
+  backend: { cameoId: 'zapdos', note: 'API surge!' },
+  database: { cameoId: 'bulbasaur', note: 'Schema vault!' },
+  aiml: { cameoId: 'psyduck', note: 'Neural spark!' },
+  programming: { cameoId: 'pidgeot', note: 'Clean algorithms!' },
+  tools: { cameoId: 'jhatka', note: 'Inventor gear!' },
+};
 
 export function SuperpowersChamber({ collected, onCollect }: SuperpowersChamberProps) {
   const [activeIdx, setActiveIdx] = useState(0);
@@ -25,6 +33,7 @@ export function SuperpowersChamber({ collected, onCollect }: SuperpowersChamberP
 
   const activeForm: SuperpowerForm = SUPERPOWER_FORMS[activeIdx];
   const dialAngle = -activeIdx * 60;
+  const buddy = FORM_BUDDY[activeForm.id];
 
   const activateForm = (idx: number) => {
     if (idx === activeIdx) return;
@@ -42,7 +51,14 @@ export function SuperpowersChamber({ collected, onCollect }: SuperpowersChamberP
         background: 'linear-gradient(180deg, #FDE68A 0%, #FACC15 48%, #FEF08A 100%)',
       }}
     >
-      <SuperpowerActors />
+      {/* Chapter 03 Distinct Environment: Futuristic Golden Transformation Arena */}
+      <img
+        src="/assets/scenes/scene-transformation-arena.webp"
+        alt=""
+        className="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-18 mix-blend-multiply z-0"
+      />
+
+      <SuperpowerActors transformPulseKey={activeIdx} />
 
       {/* Giant Scroll-Scrubbed Watermark Display Typography in Open Sky */}
       <div
@@ -61,7 +77,7 @@ export function SuperpowersChamber({ collected, onCollect }: SuperpowersChamberP
           <div>
             <KineticReveal direction="left">
               <span className="text-xs font-extrabold uppercase tracking-[0.28em] text-[#78350F]">
-                CHAPTER 03 // TRANSFORMATION ENGINE
+                CHAPTER 03 // ENVIRONMENT: TRANSFORMATION ARENA
               </span>
             </KineticReveal>
             <h2 className="mt-2 font-display text-5xl sm:text-8xl text-[#1C1406] leading-none">
@@ -88,7 +104,7 @@ export function SuperpowersChamber({ collected, onCollect }: SuperpowersChamberP
                   transition: 'transform 0.7s cubic-bezier(0.34,1.56,0.64,1)',
                 }}
               />
-              <div className="absolute inset-10 rounded-full border border-[#1C1406]/20 bg-[#FFFDF0]/30 backdrop-blur-sm" />
+              <div className="absolute inset-10 rounded-full border border-[#1C1406]/20 bg-[#FFFDF0]/35 backdrop-blur-sm" />
 
               <div
                 className="relative w-64 h-64 sm:w-88 sm:h-88 rounded-full transition-transform duration-600 ease-[cubic-bezier(0.34,1.56,0.64,1)]"
@@ -113,7 +129,7 @@ export function SuperpowersChamber({ collected, onCollect }: SuperpowersChamberP
                       className={`absolute px-3 py-1.5 rounded-full border flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider transition-all cursor-pointer ${
                         selected
                           ? 'scale-115 bg-[#1C1406] text-[#FFD52E] border-[#1C1406] shadow-xl z-20'
-                          : 'bg-[#FFFDF0]/85 text-[#1C1406] border-[#1C1406]/30 hover:scale-105 z-10'
+                          : 'bg-[#FFFDF0]/90 text-[#1C1406] border-[#1C1406]/30 hover:scale-105 z-10'
                       }`}
                       aria-label={`Select ${form.category} — ${form.heroTitle}`}
                     >
@@ -126,13 +142,13 @@ export function SuperpowersChamber({ collected, onCollect }: SuperpowersChamberP
                 })}
               </div>
 
-              <div className="absolute w-32 h-32 sm:w-36 sm:h-36 rounded-full border border-[#1C1406]/25 bg-[#FFFDF0]/45 backdrop-blur-md overflow-hidden shadow-[0_0_50px_rgba(245,183,0,0.55)]">
+              <div className="absolute w-32 h-32 sm:w-36 sm:h-36 rounded-full border border-[#1C1406]/25 bg-[#FFFDF0]/50 backdrop-blur-md overflow-hidden shadow-[0_0_50px_rgba(245,183,0,0.55)]">
                 <SkillCore3D accentColor={activeForm.primaryColor} surging={isSurging} />
               </div>
             </div>
           </div>
 
-          {/* RIGHT: Unboxed Open Typography & Staggered Technical Callouts */}
+          {/* RIGHT: Unboxed Open Typography & Interactive Guardian Reaction */}
           <div className="lg:col-span-7 flex flex-col">
             <KineticReveal key={activeForm.id} immediate direction="right" delay={0.04}>
               <div className="flex items-center gap-4">
@@ -140,12 +156,16 @@ export function SuperpowersChamber({ collected, onCollect }: SuperpowersChamberP
                   {activeForm.transformationLine}
                 </span>
                 <span className="h-[1px] flex-1 bg-[#1C1406]/30" />
-                <span className="text-xs font-extrabold uppercase tracking-[0.22em] text-[#78350F]">
-                  {activeForm.guardianName}
-                </span>
+                <InteractiveTitleBuddy
+                  active
+                  cameoId={buddy.cameoId}
+                  caption={buddy.note}
+                  size={60}
+                  side="left"
+                />
               </div>
 
-              <h3 className="mt-5 font-display text-5xl sm:text-7xl text-[#1C1406] leading-[0.88]">
+              <h3 className="mt-4 font-display text-5xl sm:text-7xl text-[#1C1406] leading-[0.88]">
                 {activeForm.category}
                 <span className="block text-[#B45309]">{activeForm.heroTitle}</span>
               </h3>

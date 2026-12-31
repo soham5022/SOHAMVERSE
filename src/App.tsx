@@ -15,7 +15,14 @@ import { SuperpowersChamber } from './components/sections/SuperpowersChamber';
 import { MultiverseMap } from './components/sections/MultiverseMap';
 import { TrophyRoom } from './components/sections/TrophyRoom';
 import { SunsetContact } from './components/sections/SunsetContact';
-import { PaperTrailOverlay, TornPaperDivider } from './components/fx/PaperTrailBackground';
+import { PaperTrailOverlay } from './components/fx/PaperTrailBackground';
+import {
+  CloudWindowTransition,
+  DuskHorizonTransition,
+  PortalArchipelagoTransition,
+  SpotlightCurtainTransition,
+  WarpWatchTransition,
+} from './components/fx/SceneTransitions';
 
 const CaseStudyModal = lazy(() =>
   import('./components/ui/CaseStudyModal').then((m) => ({ default: m.CaseStudyModal }))
@@ -203,21 +210,21 @@ export function App() {
               onReplayIntro={handleReplayIntro}
             />
 
-            <TornPaperDivider topColor="#FEF3C7" bottomColor="#FFF8D6" />
+            <CloudWindowTransition />
 
             <OriginBedroom
               collected={shardSet.has('shard-bedroom')}
               onCollect={handleCollectShard}
             />
 
-            <TornPaperDivider topColor="#FFFBEB" bottomColor="#FDE68A" flip />
+            <WarpWatchTransition />
 
             <SuperpowersChamber
               collected={shardSet.has('shard-superpowers')}
               onCollect={handleCollectShard}
             />
 
-            <TornPaperDivider topColor="#FEF08A" bottomColor="#FFFBEB" />
+            <PortalArchipelagoTransition />
 
             <MultiverseMap
               onOpenCaseStudy={setActiveCaseStudy}
@@ -225,7 +232,7 @@ export function App() {
               onCollect={handleCollectShard}
             />
 
-            <TornPaperDivider topColor="#FDE68A" bottomColor="#FDE68A" flip />
+            <SpotlightCurtainTransition />
 
             <TrophyRoom
               onOpenTreasureChest={() => setTreasureOpen(true)}
@@ -233,7 +240,7 @@ export function App() {
               onCollect={handleCollectShard}
             />
 
-            <TornPaperDivider topColor="#FFFDF0" bottomColor="#FDE047" />
+            <DuskHorizonTransition />
 
             <SunsetContact
               onReplayIntro={handleReplayIntro}
