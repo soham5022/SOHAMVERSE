@@ -2,7 +2,12 @@ import { useState } from 'react';
 import { Code2, Server, Database, BrainCircuit, Terminal, Wrench } from 'lucide-react';
 import { SUPERPOWER_FORMS, SuperpowerForm } from '../../data/portfolioData';
 import { CollectibleOrb } from '../fx/CollectibleOrb';
-import { KineticReveal, KineticWordDrop } from '../fx/KineticText';
+import {
+  KineticReveal,
+  KineticScrubDrift,
+  KineticWordDrop,
+  ScrollCameraFrame,
+} from '../fx/KineticText';
 import { SkillCore3D } from '../fx/ThreeStages';
 import { SuperpowerActors } from '../characters/CartoonSectionActors';
 import { soundEngine } from '../../audio/soundEngine';
@@ -39,15 +44,19 @@ export function SuperpowersChamber({ collected, onCollect }: SuperpowersChamberP
     >
       <SuperpowerActors />
 
-      {/* Giant Watermark Display Typography Directly in Open Sky */}
+      {/* Giant Scroll-Scrubbed Watermark Display Typography in Open Sky */}
       <div
-        className="pointer-events-none select-none absolute inset-x-0 top-1/2 -translate-y-1/2 text-center font-display text-[7rem] sm:text-[13rem] lg:text-[18rem] leading-none text-[#1C1406]/[0.05] whitespace-nowrap z-0"
+        className="pointer-events-none select-none absolute inset-x-0 top-1/2 -translate-y-1/2 overflow-hidden z-0"
         aria-hidden="true"
       >
-        {activeForm.heroTitle}
+        <KineticScrubDrift direction={1}>
+          <div className="text-center font-display text-[7rem] sm:text-[13rem] lg:text-[18rem] leading-none text-[#1C1406]/[0.05] whitespace-nowrap">
+            {activeForm.heroTitle}
+          </div>
+        </KineticScrubDrift>
       </div>
 
-      <div className="relative z-20 mx-auto max-w-[1440px]">
+      <ScrollCameraFrame className="relative z-20 mx-auto max-w-[1440px]">
         <div className="flex flex-wrap items-end justify-between gap-6 border-b border-[#1C1406]/20 pb-8 mb-14">
           <div>
             <KineticReveal direction="left">
@@ -68,7 +77,6 @@ export function SuperpowersChamber({ collected, onCollect }: SuperpowersChamberP
           />
         </div>
 
-        {/* Open Sculptural Composition: 3D Dial Left -> Radiating Open Manifesto Right (NO CARD CONTAINER!) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           {/* LEFT: 3D Transformation Dial */}
           <div className="lg:col-span-5 flex flex-col items-center">
@@ -118,52 +126,51 @@ export function SuperpowersChamber({ collected, onCollect }: SuperpowersChamberP
                 })}
               </div>
 
-              {/* Center Interactive 3D Polyhedron */}
               <div className="absolute w-32 h-32 sm:w-36 sm:h-36 rounded-full border border-[#1C1406]/25 bg-[#FFFDF0]/45 backdrop-blur-md overflow-hidden shadow-[0_0_50px_rgba(245,183,0,0.55)]">
                 <SkillCore3D accentColor={activeForm.primaryColor} surging={isSurging} />
               </div>
             </div>
           </div>
 
-          {/* RIGHT: Unboxed Open Typography & Staggered Technical Callouts Directly on Background */}
+          {/* RIGHT: Unboxed Open Typography & Staggered Technical Callouts */}
           <div className="lg:col-span-7 flex flex-col">
-            <div className="flex items-center gap-4">
-              <span className="ink-stamp bg-[#1C1406] text-[#FFD52E]">
-                {activeForm.transformationLine}
-              </span>
-              <span className="h-[1px] flex-1 bg-[#1C1406]/30" />
-              <span className="text-xs font-extrabold uppercase tracking-[0.22em] text-[#78350F]">
-                {activeForm.guardianName}
-              </span>
-            </div>
+            <KineticReveal key={activeForm.id} immediate direction="right" delay={0.04}>
+              <div className="flex items-center gap-4">
+                <span className="ink-stamp bg-[#1C1406] text-[#FFD52E]">
+                  {activeForm.transformationLine}
+                </span>
+                <span className="h-[1px] flex-1 bg-[#1C1406]/30" />
+                <span className="text-xs font-extrabold uppercase tracking-[0.22em] text-[#78350F]">
+                  {activeForm.guardianName}
+                </span>
+              </div>
 
-            <h3 className="mt-5 font-display text-5xl sm:text-7xl text-[#1C1406] leading-[0.88]">
-              {activeForm.category}
-              <span className="block text-[#B45309]">{activeForm.heroTitle}</span>
-            </h3>
+              <h3 className="mt-5 font-display text-5xl sm:text-7xl text-[#1C1406] leading-[0.88]">
+                {activeForm.category}
+                <span className="block text-[#B45309]">{activeForm.heroTitle}</span>
+              </h3>
 
-            <p className="mt-4 text-lg sm:text-xl font-bold text-[#4A3B18] max-w-2xl leading-relaxed">
-              {activeForm.tagline}
-            </p>
+              <p className="mt-4 text-lg sm:text-xl font-bold text-[#4A3B18] max-w-2xl leading-relaxed">
+                {activeForm.tagline}
+              </p>
 
-            {/* Open Staggered Technical Satellites (Ruled Typographic Entries — ZERO Cards or Bars!) */}
-            <div className="mt-10 grid grid-cols-2 sm:grid-cols-3 gap-x-8 gap-y-5 border-t border-[#1C1406]/20 pt-6">
-              {activeForm.skills.map((skill, idx) => (
-                <div
-                  key={`${activeForm.id}-${skill}`}
-                  className="border-b border-[#1C1406]/25 pb-2 flex items-baseline justify-between gap-2 group"
-                >
-                  <span className="font-heading text-base sm:text-lg font-extrabold text-[#1C1406] group-hover:text-[#D97706] transition-colors">
-                    {skill}
-                  </span>
-                  <span className="text-[10px] font-black text-[#B45309]">
-                    0{idx + 1}
-                  </span>
-                </div>
-              ))}
-            </div>
+              <div className="mt-10 grid grid-cols-2 sm:grid-cols-3 gap-x-8 gap-y-5 border-t border-[#1C1406]/20 pt-6">
+                {activeForm.skills.map((skill, idx) => (
+                  <div
+                    key={`${activeForm.id}-${skill}`}
+                    className="border-b border-[#1C1406]/25 pb-2 flex items-baseline justify-between gap-2 group"
+                  >
+                    <span className="font-heading text-base sm:text-lg font-extrabold text-[#1C1406] group-hover:text-[#D97706] transition-colors">
+                      {skill}
+                    </span>
+                    <span className="text-[10px] font-black text-[#B45309]">
+                      0{idx + 1}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </KineticReveal>
 
-            {/* Quick Linear Discipline Switcher Footer */}
             <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-xs font-extrabold uppercase tracking-widest">
               {SUPERPOWER_FORMS.map((form, i) => (
                 <button
@@ -182,7 +189,7 @@ export function SuperpowersChamber({ collected, onCollect }: SuperpowersChamberP
             </div>
           </div>
         </div>
-      </div>
+      </ScrollCameraFrame>
     </section>
   );
 }

@@ -2,7 +2,12 @@ import { useState } from 'react';
 import { Sparkles } from 'lucide-react';
 import { ACHIEVEMENTS_LIST, AchievementItem } from '../../data/portfolioData';
 import { CollectibleOrb } from '../fx/CollectibleOrb';
-import { KineticReveal, KineticWordDrop } from '../fx/KineticText';
+import {
+  KineticReveal,
+  KineticScrubDrift,
+  KineticWordDrop,
+  ScrollCameraFrame,
+} from '../fx/KineticText';
 import { AchievementsActors } from '../characters/CartoonSectionActors';
 import { soundEngine } from '../../audio/soundEngine';
 
@@ -54,9 +59,17 @@ export function TrophyRoom({
         background: 'linear-gradient(180deg, #FDE68A 0%, #FEF3C7 60%, #FFFDF0 100%)',
       }}
     >
+      <div className="pointer-events-none select-none absolute inset-x-0 top-12 overflow-hidden z-0">
+        <KineticScrubDrift direction={1}>
+          <div className="font-display text-[9rem] sm:text-[16rem] leading-none text-[#1C1406]/[0.04] whitespace-nowrap text-center">
+            MILESTONES &amp; HONORS
+          </div>
+        </KineticScrubDrift>
+      </div>
+
       <AchievementsActors />
 
-      <div className="relative z-20 mx-auto max-w-[1440px]">
+      <ScrollCameraFrame className="relative z-20 mx-auto max-w-[1440px]">
         <div className="flex flex-wrap items-end justify-between gap-6 border-b border-[#1C1406]/20 pb-8 mb-14">
           <div>
             <KineticReveal direction="left">
@@ -91,34 +104,35 @@ export function TrophyRoom({
           </div>
         </div>
 
-        {/* EXHIBITION SPOTLIGHT RIBBON (Directly on Background, Zero Card Box!) */}
-        <div className="mb-14 py-8 border-y border-[#1C1406]/25 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <div className="lg:col-span-8">
-            <div className="flex items-center gap-3 mb-3">
-              <span className="ink-stamp bg-[#FFD52E] text-[#1C1406]">
-                EXHIBIT // {selected.roleOrContext}
-              </span>
-              <span className="text-xs font-black uppercase tracking-widest text-[#B45309]">
-                {selected.tags.join(' / ')}
-              </span>
+        {/* Exhibition Spotlight */}
+        <KineticReveal key={selected.id} immediate direction="up" delay={0.04}>
+          <div className="mb-14 py-8 border-y border-[#1C1406]/25 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div className="lg:col-span-8">
+              <div className="flex items-center gap-3 mb-3">
+                <span className="ink-stamp bg-[#FFD52E] text-[#1C1406]">
+                  EXHIBIT // {selected.roleOrContext}
+                </span>
+                <span className="text-xs font-black uppercase tracking-widest text-[#B45309]">
+                  {selected.tags.join(' / ')}
+                </span>
+              </div>
+              <h3 className="font-display text-4xl sm:text-6xl text-[#1C1406] leading-none">
+                {selected.title}
+              </h3>
+              <p className="mt-3 text-lg font-semibold text-[#4A3B18] leading-relaxed max-w-3xl">
+                {selected.summary}
+              </p>
             </div>
-            <h3 className="font-display text-4xl sm:text-6xl text-[#1C1406] leading-none">
-              {selected.title}
-            </h3>
-            <p className="mt-3 text-lg font-semibold text-[#4A3B18] leading-relaxed max-w-3xl">
-              {selected.summary}
-            </p>
-          </div>
 
-          <div className="lg:col-span-4 lg:border-l lg:border-[#1C1406]/20 lg:pl-8 flex items-center gap-4">
-            <ExhibitionMedalGlyph type={selected.objectType} active />
-            <p className="text-sm font-bold italic text-[#78350F]">
-              {selected.memoryDialogue}
-            </p>
+            <div className="lg:col-span-4 lg:border-l lg:border-[#1C1406]/20 lg:pl-8 flex items-center gap-4">
+              <ExhibitionMedalGlyph type={selected.objectType} active />
+              <p className="text-sm font-bold italic text-[#78350F]">
+                {selected.memoryDialogue}
+              </p>
+            </div>
           </div>
-        </div>
+        </KineticReveal>
 
-        {/* TWO-TRACK INTERACTIVE MEDAL INDEX (Connected Editorial Rows — ZERO Rectangular Card Grid!) */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-x-16 divide-y divide-[#1C1406]/15 border-b border-[#1C1406]/15">
           {ACHIEVEMENTS_LIST.map((item, idx) => {
             const isSelected = selected.id === item.id;
@@ -162,7 +176,7 @@ export function TrophyRoom({
             );
           })}
         </div>
-      </div>
+      </ScrollCameraFrame>
     </section>
   );
 }

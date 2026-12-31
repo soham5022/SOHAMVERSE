@@ -12,7 +12,11 @@ import {
 import { PROFILE_DATA } from '../../data/portfolioData';
 import { AmbientParticlesCanvas } from '../fx/CartoonFX';
 import { CollectibleOrb } from '../fx/CollectibleOrb';
-import { KineticReveal, KineticWordDrop } from '../fx/KineticText';
+import {
+  KineticReveal,
+  KineticWordDrop,
+  ScrollCameraFrame,
+} from '../fx/KineticText';
 import { ContactActors } from '../characters/CartoonSectionActors';
 import { soundEngine } from '../../audio/soundEngine';
 
@@ -58,7 +62,7 @@ export function SunsetContact({
         className="absolute inset-0 w-full h-full z-10 pointer-events-none"
       />
 
-      <div className="relative z-20 mx-auto max-w-[1440px] w-full">
+      <ScrollCameraFrame className="relative z-20 mx-auto max-w-[1440px] w-full">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#1C1406]/25 pb-4 mb-12">
           <KineticReveal direction="left">
             <span className="text-xs font-extrabold uppercase tracking-[0.28em] text-[#1C1406]">
@@ -89,7 +93,6 @@ export function SunsetContact({
           </div>
         </div>
 
-        {/* DIRECT CANVAS CONTACT COMPOSITION (Zero Rectangular Card Box!) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-end">
           <div className="lg:col-span-8">
             <h2 className="font-display text-5xl sm:text-7xl lg:text-8xl text-[#1C1406] leading-[0.86]">
@@ -109,7 +112,6 @@ export function SunsetContact({
           </div>
         </div>
 
-        {/* Single Horizontal Horizon Line + Raw Editorial Action Links */}
         <div className="mt-12 pt-8 border-t-2 border-[#1C1406] flex flex-col lg:flex-row lg:items-center justify-between gap-8">
           <button
             type="button"
@@ -183,9 +185,8 @@ export function SunsetContact({
             <span>Back to Beginning</span>
           </button>
         </div>
-      </div>
+      </ScrollCameraFrame>
 
-      {/* Movie End Credits */}
       <footer className="relative z-20 mx-auto max-w-4xl w-full mt-16 pt-6 border-t border-[#FFFDF0]/20 text-center">
         <p className="font-display text-3xl sm:text-4xl tracking-[0.12em] text-[#FFD52E]">
           Created by Soham Magar.

@@ -1,11 +1,12 @@
 import { useRef } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { Float, Sparkles } from '@react-three/drei';
+import { Float, Sparkles, Text } from '@react-three/drei';
 import * as THREE from 'three';
 
-function FloatingGoldenPrisms() {
+function FloatingGoldenScene({ scrollRatio }: { scrollRatio: number }) {
   const ringRef = useRef<THREE.Mesh>(null);
   const icoRef = useRef<THREE.Mesh>(null);
+  const farSpheresRef = useRef<THREE.Group>(null);
 
   useFrame((state, delta) => {
     const t = state.clock.elapsedTime;
@@ -17,50 +18,114 @@ function FloatingGoldenPrisms() {
       icoRef.current.rotation.y += delta * 0.4;
       icoRef.current.rotation.x += delta * 0.22;
     }
-    // Gentle pointer parallax
-    state.camera.position.x = THREE.MathUtils.lerp(state.camera.position.x, state.pointer.x * 0.5, 0.05);
-    state.camera.position.y = THREE.MathUtils.lerp(state.camera.position.y, state.pointer.y * 0.35, 0.05);
-    state.camera.lookAt(0, 0, 0);
+    if (farSpheresRef.current) {
+      farSpheresRef.current.rotation.y = t * 0.08;
+    }
+
+    // Scroll Camera Dolly + Mouse Parallax inside the 3D Hero Scene
+    const dollyZ = 6 - scrollRatio * 2.8;
+    const dollyY = scrollRatio * 1.4;
+    state.camera.position.x = THREE.MathUtils.lerp(state.camera.position.x, state.pointer.x * 0.65, 0.06);
+    state.camera.position.y = THREE.MathUtils.lerp(state.camera.position.y, dollyY + state.pointer.y * 0.4, 0.06);
+    state.camera.position.z = THREE.MathUtils.lerp(state.camera.position.z, dollyZ, 0.08);
+    state.camera.lookAt(0, dollyY * 0.25, -1);
   });
 
   return (
     <group>
+      {/* Type Actually Living Inside the 3D Scene Space at Varied Z-Depths */}
+      <Float speed={1.2} floatIntensity={0.45} rotationIntensity={0.1}>
+        <Text
+          position={[-2.9, 1.85, -3.4]}
+          fontSize={0.58}
+          color="#D97706"
+          fillOpacity={0.32}
+          anchorX="left"
+          letterSpacing={0.14}
+        >
+          DREAM
+        </Text>
+      </Float>
+
+      <Float speed={1.4} floatIntensity={0.55} rotationIntensity={0.12}>
+        <Text
+          position={[2.75, -1.55, -2.5]}
+          fontSize={0.62}
+          color="#B45309"
+          fillOpacity={0.28}
+          anchorX="right"
+          letterSpacing={0.16}
+        >
+          CREATE
+        </Text>
+      </Float>
+
+      <Float speed={1.0} floatIntensity={0.4} rotationIntensity={0.08}>
+        <Text
+          position={[0.3, 2.25, -5.2]}
+          fontSize={0.74}
+          color="#78350F"
+          fillOpacity={0.18}
+          anchorX="center"
+          letterSpacing={0.22}
+        >
+          ENGINEER
+        </Text>
+      </Float>
+
+      {/* Main Focal 3D Golden Polyhedron */}
       <Float speed={1.8} rotationIntensity={0.6} floatIntensity={1.2}>
-        <mesh ref={icoRef} position={[2.2, 0.2, -1]}>
-          <icosahedronGeometry args={[1.15, 0]} />
-          <meshStandardMaterial
-            color="#FFD52E"
-            metalness={0.45}
-            roughness={0.18}
-            wireframe={false}
-          />
+        <mesh ref={icoRef} position={[2.1, 0.15, -1.1]}>
+          <icosahedronGeometry args={[1.1, 0]} />
+          <meshStandardMaterial color="#FFD52E" metalness={0.48} roughness={0.18} />
         </mesh>
       </Float>
 
+      {/* Distant DoF-Fogged Octahedron */}
       <Float speed={1.4} rotationIntensity={0.4} floatIntensity={0.8}>
-        <mesh position={[-2.6, -0.7, -1.6]}>
-          <octahedronGeometry args={[0.75, 0]} />
+        <mesh position={[-2.8, -0.8, -3.6]}>
+          <octahedronGeometry args={[0.85, 0]} />
           <meshStandardMaterial color="#EA580C" metalness={0.35} roughness={0.22} />
         </mesh>
       </Float>
 
-      <mesh ref={ringRef} position={[2.2, 0.2, -1]}>
+      {/* Distant Depth Orbs Caught by Atmospheric Fog */}
+      <group ref={farSpheresRef}>
+        <mesh position={[-4.5, 2.1, -6.5]}>
+          <sphereGeometry args={[0.7, 24, 24]} />
+          <meshStandardMaterial color="#F59E0B" roughness={0.3} />
+        </mesh>
+        <mesh position={[4.2, -2.2, -7.2]}>
+          <sphereGeometry args={[0.95, 24, 24]} />
+          <meshStandardMaterial color="#FFD52E" roughness={0.3} />
+        </mesh>
+      </group>
+
+      <mesh ref={ringRef} position={[2.1, 0.15, -1.1]}>
         <torusGeometry args={[1.85, 0.04, 16, 72]} />
-        <meshBasicMaterial color="#D97706" transparent opacity={0.45} />
+        <meshBasicMaterial color="#D97706" transparent opacity={0.48} />
       </mesh>
     </group>
   );
 }
 
-export function Hero3DGlassStage({ className = '' }: { className?: string }) {
+export function Hero3DGlassStage({
+  scrollRatio = 0,
+  className = '',
+}: {
+  scrollRatio?: number;
+  className?: string;
+}) {
   return (
     <div className={`pointer-events-none ${className}`}>
       <Canvas camera={{ position: [0, 0, 6], fov: 45 }} dpr={[1, 1.5]}>
-        <ambientLight intensity={1.1} color="#FFFDF0" />
-        <directionalLight position={[5, 6, 4]} intensity={1.8} color="#FFD52E" />
+        {/* Aerial Depth-of-Field Atmospheric Fog */}
+        <fog attach="fog" args={['#FEF3C7', 4.5, 13]} />
+        <ambientLight intensity={1.15} color="#FFFDF0" />
+        <directionalLight position={[5, 6, 4]} intensity={1.9} color="#FFD52E" />
         <pointLight position={[-4, -2, 3]} intensity={1.2} color="#EA580C" />
-        <Sparkles count={45} scale={10} size={3} speed={0.4} color="#D97706" opacity={0.45} />
-        <FloatingGoldenPrisms />
+        <Sparkles count={55} scale={11} size={3} speed={0.4} color="#D97706" opacity={0.45} />
+        <FloatingGoldenScene scrollRatio={scrollRatio} />
       </Canvas>
     </div>
   );

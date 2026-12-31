@@ -1,7 +1,12 @@
 import { ExternalLink, ArrowUpRight } from 'lucide-react';
 import { PROJECT_EPISODES, ProjectEpisode } from '../../data/portfolioData';
 import { CollectibleOrb } from '../fx/CollectibleOrb';
-import { KineticReveal, KineticWordDrop } from '../fx/KineticText';
+import {
+  KineticReveal,
+  KineticScrubDrift,
+  KineticWordDrop,
+  ScrollCameraFrame,
+} from '../fx/KineticText';
 import { EpisodeOrb3D } from '../fx/ThreeStages';
 import { AdventuresActors } from '../characters/CartoonSectionActors';
 import { SankalpAcademyBackdrop } from './BespokeBackdrops';
@@ -31,10 +36,17 @@ export function MultiverseMap({
         background: 'linear-gradient(180deg, #FFFBEB 0%, #FEF3C7 55%, #FDE68A 100%)',
       }}
     >
+      <div className="pointer-events-none select-none absolute inset-x-0 top-14 overflow-hidden z-0">
+        <KineticScrubDrift direction={-1}>
+          <div className="font-display text-[9rem] sm:text-[16rem] leading-none text-[#1C1406]/[0.04] whitespace-nowrap">
+            MULTIVERSE OF BUILDS
+          </div>
+        </KineticScrubDrift>
+      </div>
+
       <AdventuresActors />
 
-      <div className="mx-auto max-w-[1440px] relative z-20">
-        {/* Masthead */}
+      <ScrollCameraFrame className="mx-auto max-w-[1440px] relative z-20">
         <div className="flex flex-wrap items-end justify-between gap-6 border-b border-[#1C1406]/20 pb-8 mb-20">
           <div>
             <KineticReveal direction="left">
@@ -55,11 +67,10 @@ export function MultiverseMap({
           />
         </div>
 
-        {/* INDIVIDUALLY COMPOSED PROJECT SHOWCASES (Alternating Spatial Compositions, ZERO Card Grid!) */}
         <div className="space-y-28 sm:space-y-36">
           {PROJECT_EPISODES.map((ep, idx) => {
             const isReversed = idx % 2 === 1;
-            const isBlueprint = idx === 2; // TraceNet special horizontal dark-ink showcase
+            const isBlueprint = idx === 2;
 
             if (isBlueprint) {
               return (
@@ -83,7 +94,6 @@ export function MultiverseMap({
                           {ep.shortIntro}
                         </p>
 
-                        {/* Connected Graph Feature Nodes */}
                         <div className="mt-7 flex flex-wrap items-center gap-3 text-xs font-bold uppercase tracking-wider text-[#FDE68A]">
                           {ep.features.map((f, fIdx) => (
                             <span key={f} className="flex items-center gap-3">
@@ -132,7 +142,6 @@ export function MultiverseMap({
                 key={ep.id}
                 className="relative grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center"
               >
-                {/* Visual Plate Column (Alternates Left / Right!) */}
                 <div
                   className={`lg:col-span-6 relative ${
                     isReversed ? 'lg:order-2' : 'lg:order-1'
@@ -140,7 +149,6 @@ export function MultiverseMap({
                 >
                   <KineticReveal direction={isReversed ? 'right' : 'left'}>
                     <div className="relative">
-                      {/* Oversized Background Episode Numeral */}
                       <span
                         className={`pointer-events-none select-none font-display text-[8rem] sm:text-[11rem] leading-none text-[#1C1406]/10 absolute -top-14 ${
                           isReversed ? '-right-2' : '-left-2'
@@ -150,7 +158,6 @@ export function MultiverseMap({
                         0{idx + 1}
                       </span>
 
-                      {/* Raw Architectural Image Plate (No generic rounded card shadow) */}
                       <div
                         onClick={() => openEpisode(ep)}
                         className="relative z-10 border-2 border-[#1C1406] overflow-hidden aspect-[16/10] bg-[#1C1406] cursor-pointer group"
@@ -166,7 +173,6 @@ export function MultiverseMap({
                         )}
                       </div>
 
-                      {/* Overlapping 3D Interactive Artifact */}
                       <div
                         className={`hidden sm:block absolute -bottom-10 ${
                           isReversed ? '-left-8' : '-right-8'
@@ -178,7 +184,6 @@ export function MultiverseMap({
                   </KineticReveal>
                 </div>
 
-                {/* Editorial Spec Column (Lives Directly on Golden Canvas!) */}
                 <div
                   className={`lg:col-span-6 ${
                     isReversed ? 'lg:order-1 lg:pr-6' : 'lg:order-2 lg:pl-6'
@@ -262,7 +267,7 @@ export function MultiverseMap({
             );
           })}
         </div>
-      </div>
+      </ScrollCameraFrame>
     </section>
   );
 }

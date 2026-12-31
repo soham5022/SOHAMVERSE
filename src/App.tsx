@@ -7,6 +7,7 @@ import { useSecretSequence } from './hooks/usePortfolioHooks';
 import { soundEngine } from './audio/soundEngine';
 import { CinematicIntro } from './components/intro/CinematicIntro';
 import { BroadcastNav } from './components/ui/BroadcastNav';
+import { CHAPTERS, SectionPagination } from './components/ui/SectionPagination';
 import { HeroPoster } from './components/sections/HeroPoster';
 import { OriginBedroom } from './components/sections/OriginBedroom';
 import { SuperpowersChamber } from './components/sections/SuperpowersChamber';
@@ -34,6 +35,7 @@ export function App() {
   const [showIntro, setShowIntro] = useState(true);
   const [muted, setMuted] = useState<boolean>(() => soundEngine.isMuted());
   const [activeSection, setActiveSection] = useState('home');
+  const [scrollProgress, setScrollProgress] = useState(0);
   const [quickPortfolioOpen, setQuickPortfolioOpen] = useState(false);
   const [activeCaseStudy, setActiveCaseStudy] = useState<ProjectEpisode | null>(null);
   const [treasureOpen, setTreasureOpen] = useState(false);
@@ -58,6 +60,7 @@ export function App() {
     }, [])
   );
 
+  // Lenis Smooth Scroll + Global Scroll Camera Progress Tracker
   useEffect(() => {
     if (showIntro) return;
     const lenis = new Lenis({
@@ -66,12 +69,20 @@ export function App() {
       touchMultiplier: 1.5,
     });
 
-    lenis.on('scroll', ScrollTrigger.update);
+    const onScrollUpdate = () => {
+      ScrollTrigger.update();
+      const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      setScrollProgress(Math.min(1, Math.max(0, window.scrollY / max)));
+    };
+
+    lenis.on('scroll', onScrollUpdate);
+    window.addEventListener('scroll', onScrollUpdate, { passive: true });
     const tick = (time: number) => lenis.raf(time * 1000);
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
 
     return () => {
+      window.removeEventListener('scroll', onScrollUpdate);
       gsap.ticker.remove(tick);
       lenis.destroy();
     };
@@ -79,7 +90,7 @@ export function App() {
 
   useEffect(() => {
     if (showIntro) return;
-    const ids = ['home', 'story', 'superpowers', 'adventures', 'achievements', 'contact'];
+    const ids = CHAPTERS.map((c) => c.id);
     const observers: IntersectionObserver[] = [];
 
     ids.forEach((id) => {
@@ -106,6 +117,21 @@ export function App() {
   const handleNavigate = (sectionId: string) => {
     document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
   };
+
+  // Keyboard PageUp / PageDown chapter pagination
+  useEffect(() => {
+    if (showIntro) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'PageDown' && e.key !== 'PageUp') return;
+      const idx = CHAPTERS.findIndex((c) => c.id === activeSection);
+      if (idx === -1) return;
+      e.preventDefault();
+      const next = e.key === 'PageDown' ? Math.min(CHAPTERS.length - 1, idx + 1) : Math.max(0, idx - 1);
+      handleNavigate(CHAPTERS[next].id);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [showIntro, activeSection]);
 
   const handleReplayIntro = () => {
     window.scrollTo({ top: 0, behavior: 'auto' });
@@ -146,13 +172,19 @@ export function App() {
             collectedCount={collectedIds.length}
           />
 
+          <SectionPagination
+            activeSection={activeSection}
+            scrollProgress={scrollProgress}
+            onNavigate={handleNavigate}
+          />
+
           <main className="relative">
-            {/* Continuous Scroll-Drawn Paper Trail Path & Paper Airplane */}
             <PaperTrailOverlay />
 
             <HeroPoster
               onStartExploring={() => handleNavigate('story')}
               onReplayIntro={handleReplayIntro}
+              scrollProgress={scrollProgress}
             />
 
             <TornPaperDivider topColor="#FEF3C7" bottomColor="#FFF8D6" />
