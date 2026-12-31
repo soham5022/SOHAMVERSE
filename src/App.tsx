@@ -5,7 +5,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ProjectEpisode } from './data/portfolioData';
 import { useSecretSequence } from './hooks/usePortfolioHooks';
 import { soundEngine } from './audio/soundEngine';
-import { registerTargetScroller, updateScrollMetrics } from './utils/scrollState';
+import { updateScrollMetrics } from './utils/scrollState';
 import { CinematicIntro } from './components/intro/CinematicIntro';
 import { BroadcastNav } from './components/ui/BroadcastNav';
 import { CHAPTERS, SectionPagination } from './components/ui/SectionPagination';
@@ -15,14 +15,7 @@ import { SuperpowersChamber } from './components/sections/SuperpowersChamber';
 import { MultiverseMap } from './components/sections/MultiverseMap';
 import { TrophyRoom } from './components/sections/TrophyRoom';
 import { SunsetContact } from './components/sections/SunsetContact';
-import { PaperTrailOverlay } from './components/fx/PaperTrailBackground';
-import {
-  CloudWindowTransition,
-  DuskHorizonTransition,
-  PortalArchipelagoTransition,
-  SpotlightCurtainTransition,
-  WarpWatchTransition,
-} from './components/fx/SceneTransitions';
+import { PaperTrailOverlay, TornPaperDivider } from './components/fx/PaperTrailBackground';
 
 const CaseStudyModal = lazy(() =>
   import('./components/ui/CaseStudyModal').then((m) => ({ default: m.CaseStudyModal }))
@@ -40,11 +33,7 @@ const BonusSceneModal = lazy(() =>
 gsap.registerPlugin(ScrollTrigger);
 
 export function App() {
-  const [showIntro, setShowIntro] = useState(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
-    try { return localStorage.getItem('sohamverse_intro_seen') !== 'true'; }
-    catch { return true; }
-  });
+  const [showIntro, setShowIntro] = useState(true);
   const [muted, setMuted] = useState<boolean>(() => soundEngine.isMuted());
   const [activeSection, setActiveSection] = useState('home');
   const [quickPortfolioOpen, setQuickPortfolioOpen] = useState(false);
@@ -77,18 +66,12 @@ export function App() {
   useEffect(() => {
     if (showIntro) return;
     const lenis = new Lenis({
-      duration: 0.9,
+      duration: 1.35,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
-      touchMultiplier: 1,
+      touchMultiplier: 1.35,
     });
     lenisRef.current = lenis;
-    registerTargetScroller((id, blockCenter) => {
-      const target = document.getElementById(id);
-      if (!target) return;
-      const offset = blockCenter ? -Math.max(40, (window.innerHeight - target.offsetHeight) * 0.25) : 0;
-      lenis.scrollTo(target, { duration: 1.15, offset });
-    });
 
     const syncScroll = () => {
       ScrollTrigger.update();
@@ -99,7 +82,7 @@ export function App() {
     lenis.on('scroll', syncScroll);
     const tick = (time: number) => lenis.raf(time * 1000);
     gsap.ticker.add(tick);
-    gsap.ticker.lagSmoothing(500, 33);
+    gsap.ticker.lagSmoothing(0);
 
     // Ensure ScrollTrigger geometry matches once main sections mount
     const refreshTimer = window.setTimeout(() => {
@@ -109,7 +92,6 @@ export function App() {
 
     return () => {
       window.clearTimeout(refreshTimer);
-      registerTargetScroller(null);
       lenis.off('scroll', syncScroll);
       gsap.ticker.remove(tick);
       lenis.destroy();
@@ -221,21 +203,21 @@ export function App() {
               onReplayIntro={handleReplayIntro}
             />
 
-            <CloudWindowTransition />
+            <TornPaperDivider topColor="#FEF3C7" bottomColor="#FFF8D6" />
 
             <OriginBedroom
               collected={shardSet.has('shard-bedroom')}
               onCollect={handleCollectShard}
             />
 
-            <WarpWatchTransition />
+            <TornPaperDivider topColor="#FFFBEB" bottomColor="#FDE68A" flip />
 
             <SuperpowersChamber
               collected={shardSet.has('shard-superpowers')}
               onCollect={handleCollectShard}
             />
 
-            <PortalArchipelagoTransition />
+            <TornPaperDivider topColor="#FEF08A" bottomColor="#FFFBEB" />
 
             <MultiverseMap
               onOpenCaseStudy={setActiveCaseStudy}
@@ -243,7 +225,7 @@ export function App() {
               onCollect={handleCollectShard}
             />
 
-            <SpotlightCurtainTransition />
+            <TornPaperDivider topColor="#FDE68A" bottomColor="#FDE68A" flip />
 
             <TrophyRoom
               onOpenTreasureChest={() => setTreasureOpen(true)}
@@ -251,7 +233,7 @@ export function App() {
               onCollect={handleCollectShard}
             />
 
-            <DuskHorizonTransition />
+            <TornPaperDivider topColor="#FFFDF0" bottomColor="#FDE047" />
 
             <SunsetContact
               onReplayIntro={handleReplayIntro}

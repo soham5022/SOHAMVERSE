@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { ArrowDownRight, Play } from 'lucide-react';
 import { PROFILE_DATA } from '../../data/portfolioData';
 import { subscribeScrollMetrics } from '../../utils/scrollState';
@@ -10,7 +10,7 @@ import {
   KineticScrubDrift,
   TypewriterSceneLine,
 } from '../fx/KineticText';
-import { HeroSkyActors, InteractiveTitleBuddy } from '../characters/CartoonSectionActors';
+import { HeroSkyActors } from '../characters/CartoonSectionActors';
 import { soundEngine } from '../../audio/soundEngine';
 
 interface HeroPosterProps {
@@ -25,10 +25,6 @@ export function HeroPoster({
   const bgRef = useRef<HTMLImageElement>(null);
   const bokehRef = useRef<HTMLDivElement>(null);
   const centerRef = useRef<HTMLDivElement>(null);
-
-  const [titleHovered, setTitleHovered] = useState(false);
-  const [exploreHovered, setExploreHovered] = useState(false);
-  const [introHovered, setIntroHovered] = useState(false);
 
   useEffect(() => {
     return subscribeScrollMetrics((_, heroRatio) => {
@@ -53,12 +49,12 @@ export function HeroPoster({
           'radial-gradient(circle at 72% 35%, #FFD52E 0%, #FDE68A 42%, #FEF3C7 74%, #FFFDF0 100%)',
       }}
     >
-      {/* Chapter 01 Environment: Navi Mumbai Skyline & Cloud World */}
+      {/* Full-Bleed Atmospheric Landscape Backdrop (GPU translate3d only — zero blur stall) */}
       <img
         ref={bgRef}
         src="/assets/scenes/scene-navi-mumbai-landscape.webp"
         alt=""
-        className="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-20 mix-blend-multiply z-0"
+        className="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-15 mix-blend-multiply z-0"
         style={{ transform: 'scale(1.04)' }}
       />
 
@@ -71,10 +67,10 @@ export function HeroPoster({
         </KineticScrubDrift>
       </div>
 
-      {/* 3D Floating Golden Scene + 3D Typography + Scroll Camera */}
+      {/* 3D Floating Golden Scene + 3D Typography ("DREAM", "CREATE", "ENGINEER") + Scroll Camera */}
       <Hero3DGlassStage className="absolute inset-0 w-full h-full z-0 opacity-95" />
 
-      <AmbientParticlesCanvas mode="sparks" className="absolute inset-0 w-full h-full opacity-35 z-0" />
+      <AmbientParticlesCanvas mode="sparks" className="absolute inset-0 w-full h-full opacity-40 z-0" />
       <HeroSkyActors />
 
       {/* Foreground Bokeh Depth Accent Layer */}
@@ -91,7 +87,7 @@ export function HeroPoster({
       <div className="relative z-20 w-full px-5 sm:px-10 lg:px-14">
         <KineticReveal immediate direction="down" delay={0.08}>
           <div className="border-b border-[#1C1406]/25 pb-3 flex flex-wrap items-center justify-between gap-2 text-[10px] sm:text-xs font-extrabold uppercase tracking-[0.26em] text-[#78350F]">
-            <span>{PROFILE_DATA.brand} &mdash; CHAPTER 01: SKY WORLD // NAVI MUMBAI</span>
+            <span>{PROFILE_DATA.brand} &mdash; SERIES PREMIERE // NAVI MUMBAI, IN</span>
             <span className="text-[#1C1406]">{PROFILE_DATA.tagline}</span>
           </div>
         </KineticReveal>
@@ -100,27 +96,13 @@ export function HeroPoster({
       {/* CENTER FULL-BLEED ASYMMETRIC POSTER TYPOGRAPHY */}
       <div ref={centerRef} className="relative z-20 w-full px-5 sm:px-10 lg:px-14 my-auto py-8">
         <div className="mx-auto max-w-[1600px]">
-          <div
-            onMouseEnter={() => setTitleHovered(true)}
-            onMouseLeave={() => setTitleHovered(false)}
-            className="inline-block"
-          >
-            <h1 className="font-display text-[5.2rem] sm:text-[8.8rem] lg:text-[12.2rem] leading-[0.8] text-[#1C1406] gold-hero-shadow select-none">
-              <KineticLetterWave text="SOHAM" immediate />
-            </h1>
+          <h1 className="font-display text-[5.2rem] sm:text-[8.8rem] lg:text-[12.2rem] leading-[0.8] text-[#1C1406] gold-hero-shadow select-none">
+            <KineticLetterWave text="SOHAM" immediate />
+          </h1>
 
-            <div className="sm:pl-[18%] lg:pl-[26%] -mt-2 sm:-mt-5 flex items-end gap-3">
-              <div className="font-display text-[5.2rem] sm:text-[8.8rem] lg:text-[12.2rem] leading-[0.8] text-[#D97706] gold-hero-shadow select-none">
-                <KineticLetterWave text="MAGAR" immediate />
-              </div>
-              <div className="hidden sm:block pb-2">
-                <InteractiveTitleBuddy
-                  active={titleHovered}
-                  cameoId="togepi"
-                  caption="Welcome!"
-                  size={68}
-                />
-              </div>
+          <div className="sm:pl-[18%] lg:pl-[26%] -mt-2 sm:-mt-5">
+            <div className="font-display text-[5.2rem] sm:text-[8.8rem] lg:text-[12.2rem] leading-[0.8] text-[#D97706] gold-hero-shadow select-none">
+              <KineticLetterWave text="MAGAR" immediate />
             </div>
           </div>
 
@@ -166,59 +148,29 @@ export function HeroPoster({
 
               <KineticReveal immediate direction="up" delay={0.48}>
                 <div className="flex flex-wrap items-center gap-6">
-                  {/* Primary CTA with Butterfree perched on hover/focus */}
-                  <div className="relative">
-                    <div className="hidden sm:block absolute -top-12 -right-3 z-30">
-                      <InteractiveTitleBuddy
-                        active={exploreHovered}
-                        cameoId="butterfree"
-                        caption="Let's go!"
-                        size={56}
-                      />
-                    </div>
-                    <button
-                      type="button"
-                      onMouseEnter={() => setExploreHovered(true)}
-                      onMouseLeave={() => setExploreHovered(false)}
-                      onFocus={() => setExploreHovered(true)}
-                      onBlur={() => setExploreHovered(false)}
-                      onClick={() => {
-                        soundEngine.play('whoosh', 0.55);
-                        onStartExploring();
-                      }}
-                      className="editorial-action bg-[#1C1406] text-[#FFD52E] px-7 py-3.5 font-display text-2xl tracking-[0.08em] hover:bg-[#D97706] hover:text-[#1C1406]"
-                    >
-                      <span>START EXPLORING</span>
-                      <ArrowDownRight className="w-5 h-5" />
-                    </button>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      soundEngine.play('whoosh', 0.55);
+                      onStartExploring();
+                    }}
+                    className="editorial-action bg-[#1C1406] text-[#FFD52E] px-7 py-3.5 font-display text-2xl tracking-[0.08em] hover:bg-[#D97706] hover:text-[#1C1406]"
+                  >
+                    <span>START EXPLORING</span>
+                    <ArrowDownRight className="w-5 h-5" />
+                  </button>
 
-                  {/* Secondary CTA with Doraemon reaction */}
-                  <div className="relative">
-                    <div className="hidden sm:block absolute -top-12 left-0 z-30">
-                      <InteractiveTitleBuddy
-                        active={introHovered}
-                        cameoId="doraemon"
-                        caption="Roll intro!"
-                        size={52}
-                      />
-                    </div>
-                    <button
-                      type="button"
-                      onMouseEnter={() => setIntroHovered(true)}
-                      onMouseLeave={() => setIntroHovered(false)}
-                      onFocus={() => setIntroHovered(true)}
-                      onBlur={() => setIntroHovered(false)}
-                      onClick={() => {
-                        soundEngine.play('channelClick', 0.5);
-                        onReplayIntro();
-                      }}
-                      className="editorial-action font-display text-2xl tracking-[0.08em] text-[#1C1406] border-b-2 border-[#1C1406] pb-1 hover:text-[#D97706] hover:border-[#D97706]"
-                    >
-                      <Play className="w-4 h-4 fill-[#EA580C] text-[#EA580C]" />
-                      <span>WATCH INTRO</span>
-                    </button>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      soundEngine.play('channelClick', 0.5);
+                      onReplayIntro();
+                    }}
+                    className="editorial-action font-display text-2xl tracking-[0.08em] text-[#1C1406] border-b-2 border-[#1C1406] pb-1 hover:text-[#D97706] hover:border-[#D97706]"
+                  >
+                    <Play className="w-4 h-4 fill-[#EA580C] text-[#EA580C]" />
+                    <span>WATCH INTRO</span>
+                  </button>
                 </div>
               </KineticReveal>
             </div>
@@ -229,7 +181,7 @@ export function HeroPoster({
       {/* Full-Bleed Bottom Cinema Cue */}
       <div className="relative z-20 w-full px-5 sm:px-10 lg:px-14 flex items-center justify-between text-[10px] font-extrabold uppercase tracking-[0.3em] text-[#78350F]">
         <span>ISSUE 01 // FULL-BLEED CINEMA</span>
-        <span>SCROLL DOWN TO ENTER THE BEDROOM &darr;</span>
+        <span>SCROLL CAMERA ACTIVE &darr;</span>
       </div>
     </section>
   );

@@ -1,5 +1,4 @@
 type ScrollListener = (progress: number, heroRatio: number) => void;
-type TargetScroller = (targetId: string, blockCenter?: boolean) => void;
 
 export const scrollMetrics = {
   progress: 0,
@@ -7,7 +6,6 @@ export const scrollMetrics = {
 };
 
 const listeners = new Set<ScrollListener>();
-let registeredScroller: TargetScroller | null = null;
 
 export function updateScrollMetrics(scrollY: number, maxScroll: number) {
   const progress = Math.min(1, Math.max(0, scrollY / Math.max(1, maxScroll)));
@@ -23,18 +21,4 @@ export function subscribeScrollMetrics(cb: ScrollListener): () => void {
   return () => {
     listeners.delete(cb);
   };
-}
-
-export function registerTargetScroller(fn: TargetScroller | null) {
-  registeredScroller = fn;
-}
-
-export function scrollToElementId(id: string, blockCenter = false) {
-  if (registeredScroller) {
-    registeredScroller(id, blockCenter);
-  } else {
-    document
-      .getElementById(id)
-      ?.scrollIntoView({ behavior: 'smooth', block: blockCenter ? 'center' : 'start' });
-  }
 }

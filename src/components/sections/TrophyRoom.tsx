@@ -8,8 +8,7 @@ import {
   KineticWordDrop,
   ScrollCameraFrame,
 } from '../fx/KineticText';
-import { AchievementsActors, InteractiveTitleBuddy } from '../characters/CartoonSectionActors';
-import { TrophyRoomBackdrop } from './BespokeBackdrops';
+import { AchievementsActors } from '../characters/CartoonSectionActors';
 import { soundEngine } from '../../audio/soundEngine';
 
 interface TrophyRoomProps {
@@ -51,7 +50,6 @@ export function TrophyRoom({
   onCollect,
 }: TrophyRoomProps) {
   const [selected, setSelected] = useState<AchievementItem>(ACHIEVEMENTS_LIST[0]);
-  const [vaultHover, setVaultHover] = useState(false);
 
   return (
     <section
@@ -61,9 +59,6 @@ export function TrophyRoom({
         background: 'linear-gradient(180deg, #FDE68A 0%, #FEF3C7 60%, #FFFDF0 100%)',
       }}
     >
-      {/* Chapter 05 Distinct Environment: HQ Exhibition Gallery Architecture */}
-      <TrophyRoomBackdrop className="pointer-events-none absolute inset-0 opacity-12 mix-blend-multiply z-0" />
-
       <div className="pointer-events-none select-none absolute inset-x-0 top-12 overflow-hidden z-0">
         <KineticScrubDrift direction={1}>
           <div className="font-display text-[9rem] sm:text-[16rem] leading-none text-[#1C1406]/[0.04] whitespace-nowrap text-center">
@@ -72,14 +67,14 @@ export function TrophyRoom({
         </KineticScrubDrift>
       </div>
 
-      <AchievementsActors exhibitKey={selected.id} />
+      <AchievementsActors />
 
       <ScrollCameraFrame className="relative z-20 mx-auto max-w-[1440px]">
         <div className="flex flex-wrap items-end justify-between gap-6 border-b border-[#1C1406]/20 pb-8 mb-14">
           <div>
             <KineticReveal direction="left">
               <span className="text-xs font-extrabold uppercase tracking-[0.28em] text-[#B45309]">
-                CHAPTER 05 // ENVIRONMENT: HQ EXHIBITION GALLERY
+                CHAPTER 05 // EXHIBITION WALL
               </span>
             </KineticReveal>
             <h2 className="mt-2 font-display text-5xl sm:text-8xl text-[#1C1406] gold-hero-shadow leading-none">
@@ -95,31 +90,17 @@ export function TrophyRoom({
               onCollect={onCollect}
             />
 
-            <div className="relative">
-              <div className="hidden sm:block absolute -top-11 -right-2 z-30">
-                <InteractiveTitleBuddy
-                  active={vaultHover}
-                  cameoId="togepi"
-                  caption="Concept art!"
-                  size={48}
-                />
-              </div>
-              <button
-                type="button"
-                onMouseEnter={() => setVaultHover(true)}
-                onMouseLeave={() => setVaultHover(false)}
-                onFocus={() => setVaultHover(true)}
-                onBlur={() => setVaultHover(false)}
-                onClick={() => {
-                  soundEngine.play('portalBurst', 0.55);
-                  onOpenTreasureChest();
-                }}
-                className="ink-stamp bg-[#1C1406] text-[#FFD52E] cursor-pointer hover:bg-[#D97706] hover:text-[#1C1406] transition-colors"
-              >
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>Studio Concept Vault</span>
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => {
+                soundEngine.play('portalBurst', 0.55);
+                onOpenTreasureChest();
+              }}
+              className="ink-stamp bg-[#1C1406] text-[#FFD52E] cursor-pointer hover:bg-[#D97706] hover:text-[#1C1406] transition-colors"
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>Studio Concept Vault</span>
+            </button>
           </div>
         </div>
 
