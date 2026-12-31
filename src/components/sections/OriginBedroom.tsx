@@ -40,6 +40,8 @@ export function OriginBedroom({ collected, onCollect }: OriginBedroomProps) {
     >
       {/* Chapter 02 Distinct Environment: Childhood Sunlit Bedroom */}
       <img
+        loading="lazy"
+        decoding="async"
         src="/assets/scenes/scene-bedroom.webp"
         alt=""
         className="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-16 mix-blend-multiply z-0"
@@ -89,6 +91,8 @@ export function OriginBedroom({ collected, onCollect }: OriginBedroomProps) {
             {/* Interactive Bedroom Scene Pins */}
             <div className="relative border-2 border-[#1C1406] overflow-hidden aspect-[16/10] bg-[#FEF3C7]">
               <img
+                loading="lazy"
+                decoding="async"
                 src="/assets/scenes/scene-bedroom.webp"
                 alt="Interactive painted bedroom environment"
                 className="w-full h-full object-cover"

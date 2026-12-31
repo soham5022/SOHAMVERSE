@@ -1,3 +1,4 @@
+import gsap from 'gsap';
 import { useEffect, useRef } from 'react';
 
 interface SpriteSheetCanvasProps {
@@ -40,13 +41,12 @@ export function SpriteSheetCanvas({
     const frameStepMs = cycleMs / totalFrames;
     const img = new Image();
     img.decoding = 'async';
-    img.src = src;
+
 
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     let currentFrame = -1;
-    let lastDrawTime = 0;
-    let startTime = 0;
-    let rafId = 0;
+    let playing = false;
+    let playhead = 0;
     let isVisible = false;
 
     const drawFrame = (idx: number) => {
@@ -74,33 +74,22 @@ export function SpriteSheetCanvas({
       ctx.restore();
     };
 
+    // Use the same time source as the section's position tween. No independent RAF.
+    const tick = (_time: number, deltaMs: number) => {
+      playhead = (playhead + deltaMs) % cycleMs;
+      drawFrame(Math.floor(playhead / frameStepMs));
+    };
     const stopLoop = () => {
-      if (rafId) {
-        cancelAnimationFrame(rafId);
-        rafId = 0;
-      }
+      gsap.ticker.remove(tick);
+      playing = false;
     };
-
-    const loop = (now: number) => {
-      if (!isVisible || document.hidden || motion.matches) {
-        rafId = 0;
-        return;
-      }
-      if (!startTime) startTime = now;
-      if (now - lastDrawTime >= frameStepMs * 0.9) {
-        lastDrawTime = now;
-        const elapsed = (now - startTime) % cycleMs;
-        const nextFrame = Math.floor((elapsed / cycleMs) * totalFrames) % totalFrames;
-        drawFrame(nextFrame);
-      }
-      rafId = requestAnimationFrame(loop);
-    };
-
     const syncLoop = () => {
-      if (isVisible && !document.hidden && !motion.matches) {
-        if (!rafId) rafId = requestAnimationFrame(loop);
-      } else {
-        stopLoop();
+      if (!isVisible || document.hidden) return stopLoop();
+      if (!img.src) img.src = src;
+      if (motion.matches) { stopLoop(); drawFrame(0); return; }
+      if (img.naturalWidth && !playing) {
+        playing = true;
+        gsap.ticker.add(tick);
       }
     };
 
@@ -114,7 +103,7 @@ export function SpriteSheetCanvas({
         isVisible = Boolean(entry?.isIntersecting);
         syncLoop();
       },
-      { rootMargin: '140px' }
+      { rootMargin: '16px' }
     );
     observer.observe(canvas);
     document.addEventListener('visibilitychange', syncLoop);
@@ -122,6 +111,7 @@ export function SpriteSheetCanvas({
 
     return () => {
       stopLoop();
+      img.onload = null;
       observer.disconnect();
       document.removeEventListener('visibilitychange', syncLoop);
       motion.removeEventListener('change', syncLoop);

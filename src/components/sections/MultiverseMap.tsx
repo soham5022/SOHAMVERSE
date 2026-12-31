@@ -11,6 +11,7 @@ import {
 import { AdventuresActors, InteractiveTitleBuddy } from '../characters/CartoonSectionActors';
 import { SankalpAcademyBackdrop } from './BespokeBackdrops';
 import { soundEngine } from '../../audio/soundEngine';
+import { scrollToElementId } from '../../utils/scrollState';
 
 interface MultiverseMapProps {
   onOpenCaseStudy: (ep: ProjectEpisode) => void;
@@ -79,6 +80,8 @@ function ProjectEpisodeShowcase({
                 className="relative border-2 border-[#FFD52E]/50 overflow-hidden aspect-[16/10] cursor-pointer group shadow-[0_24px_70px_rgba(0,0,0,0.55)]"
               >
                 <img
+                  loading="lazy"
+                  decoding="async"
                   src={ep.environmentImage}
                   alt={`${ep.title} nocturnal detective city`}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
@@ -201,6 +204,8 @@ function ProjectEpisodeShowcase({
                 <SankalpAcademyBackdrop className="group-hover:scale-105 transition-transform duration-700" />
               ) : (
                 <img
+                  loading="lazy"
+                  decoding="async"
                   src={ep.environmentImage}
                   alt={`${ep.title} illustrated environment`}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
@@ -235,7 +240,6 @@ function ProjectEpisodeShowcase({
             </span>
           </div>
 
-          {/* Interactive Project Headline with Reacting Character Buddy */}
           <div
             onMouseEnter={() => setTitleHover(true)}
             onMouseLeave={() => setTitleHover(false)}
@@ -281,7 +285,6 @@ function ProjectEpisodeShowcase({
             Stack: {ep.stack.join(' • ')}
           </div>
 
-          {/* Action Buttons with Perched Character Companion */}
           <div className="mt-7 flex flex-wrap items-center gap-6">
             <div className="relative">
               <div className="hidden sm:block absolute -top-12 -right-3 z-30">
@@ -348,7 +351,7 @@ export function MultiverseMap({
   const scrollToProject = (ep: ProjectEpisode) => {
     setMapPreviewId(ep.id);
     soundEngine.play('whoosh', 0.45);
-    document.getElementById(`project-${ep.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    scrollToElementId(`project-${ep.id}`, true);
   };
 
   return (
@@ -361,6 +364,8 @@ export function MultiverseMap({
     >
       {/* Chapter 04 Distinct Environment: Multiverse Ocean Archipelago Backdrop */}
       <img
+        loading="lazy"
+        decoding="async"
         src="/assets/scenes/scene-multiverse-map.webp"
         alt=""
         className="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-12 mix-blend-multiply z-0"
@@ -401,6 +406,8 @@ export function MultiverseMap({
         <div className="mb-24 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center border-b border-[#1C1406]/20 pb-14">
           <div className="lg:col-span-8 relative border-2 border-[#1C1406] overflow-hidden aspect-[16/9] bg-[#1C1406] shadow-[0_24px_60px_rgba(28,20,6,0.16)]">
             <img
+              loading="lazy"
+              decoding="async"
               src="/assets/scenes/scene-multiverse-map.webp"
               alt="Sohamverse Multiverse Project Archipelago Map"
               className="w-full h-full object-cover"

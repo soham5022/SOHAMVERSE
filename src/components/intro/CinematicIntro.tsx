@@ -48,7 +48,7 @@ export function CinematicIntro({ onComplete }: CinematicIntroProps) {
   const finishAll = () => {
     if (finishedRef.current) return;
     finishedRef.current = true;
-    localStorage.setItem('sohamverse_intro_seen', 'true');
+    try { localStorage.setItem('sohamverse_intro_seen', 'true'); } catch { /* private mode */ }
     onComplete();
   };
 
@@ -93,7 +93,11 @@ export function CinematicIntro({ onComplete }: CinematicIntroProps) {
     if (!video || !canvas || stage !== 'playingVideo') return;
 
     const gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: false });
-    if (!gl) return;
+    if (!gl) {
+      // A keyed video is unusable without its shader. Enter the portfolio directly.
+      finishAll();
+      return;
+    }
 
     const compile = (type: number, src: string) => {
       const sh = gl.createShader(type)!;
@@ -106,6 +110,10 @@ export function CinematicIntro({ onComplete }: CinematicIntroProps) {
     gl.attachShader(prog, compile(gl.VERTEX_SHADER, VERT_SRC));
     gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FRAG_SRC));
     gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+      finishAll();
+      return;
+    }
     gl.useProgram(prog);
 
     const buf = gl.createBuffer();
@@ -123,8 +131,12 @@ export function CinematicIntro({ onComplete }: CinematicIntroProps) {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
 
     let raf = 0;
+    let lastFrame = -1;
     const renderFrame = () => {
-      if (video.readyState >= 2) {
+      if (gl.isContextLost()) { finishAll(); return; }
+      const frame = Math.floor(video.currentTime * 30);
+      if (video.readyState >= 2 && frame !== lastFrame) {
+        lastFrame = frame;
         if (canvas.width !== video.videoWidth || canvas.height !== video.videoHeight) {
           canvas.width = video.videoWidth || 1280;
           canvas.height = video.videoHeight || 720;
@@ -142,11 +154,16 @@ export function CinematicIntro({ onComplete }: CinematicIntroProps) {
     };
 
     raf = requestAnimationFrame(renderFrame);
-    video.play().catch(() => startBlackAndLightSequence());
+    let cancelled = false;
+    video.play().catch(() => { if (!cancelled) finishAll(); });
 
     const safetyTimeout = window.setTimeout(() => startBlackAndLightSequence(), 6600);
     return () => {
       cancelAnimationFrame(raf);
+      cancelled = true;
+      gl.deleteTexture(tex);
+      gl.deleteBuffer(buf);
+      gl.deleteProgram(prog);
       window.clearTimeout(safetyTimeout);
     };
   }, [stage]);
@@ -194,7 +211,7 @@ export function CinematicIntro({ onComplete }: CinematicIntroProps) {
           <video
             ref={videoRef}
             src="/assets/intro/pokeball_effect.mp4"
-            autoPlay
+            onError={finishAll}
             playsInline
             muted={videoMuted}
             onEnded={startBlackAndLightSequence}
@@ -209,7 +226,7 @@ export function CinematicIntro({ onComplete }: CinematicIntroProps) {
 
           <canvas
             ref={canvasRef}
-            className="relative z-10 w-full h-full object-contain drop-shadow-[0_0_40px_rgba(39,185,242,0.4)]"
+            className="relative z-10 w-full h-full object-contain"
           />
 
           <div className="pointer-events-none absolute top-0 inset-x-0 h-8 sm:h-12 bg-black/90 z-20" />

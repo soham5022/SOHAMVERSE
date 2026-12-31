@@ -5,7 +5,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ProjectEpisode } from './data/portfolioData';
 import { useSecretSequence } from './hooks/usePortfolioHooks';
 import { soundEngine } from './audio/soundEngine';
-import { updateScrollMetrics } from './utils/scrollState';
+import { registerTargetScroller, updateScrollMetrics } from './utils/scrollState';
 import { CinematicIntro } from './components/intro/CinematicIntro';
 import { BroadcastNav } from './components/ui/BroadcastNav';
 import { CHAPTERS, SectionPagination } from './components/ui/SectionPagination';
@@ -40,7 +40,11 @@ const BonusSceneModal = lazy(() =>
 gsap.registerPlugin(ScrollTrigger);
 
 export function App() {
-  const [showIntro, setShowIntro] = useState(true);
+  const [showIntro, setShowIntro] = useState(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+    try { return localStorage.getItem('sohamverse_intro_seen') !== 'true'; }
+    catch { return true; }
+  });
   const [muted, setMuted] = useState<boolean>(() => soundEngine.isMuted());
   const [activeSection, setActiveSection] = useState('home');
   const [quickPortfolioOpen, setQuickPortfolioOpen] = useState(false);
@@ -73,12 +77,18 @@ export function App() {
   useEffect(() => {
     if (showIntro) return;
     const lenis = new Lenis({
-      duration: 1.35,
+      duration: 0.9,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
-      touchMultiplier: 1.35,
+      touchMultiplier: 1,
     });
     lenisRef.current = lenis;
+    registerTargetScroller((id, blockCenter) => {
+      const target = document.getElementById(id);
+      if (!target) return;
+      const offset = blockCenter ? -Math.max(40, (window.innerHeight - target.offsetHeight) * 0.25) : 0;
+      lenis.scrollTo(target, { duration: 1.15, offset });
+    });
 
     const syncScroll = () => {
       ScrollTrigger.update();
@@ -89,7 +99,7 @@ export function App() {
     lenis.on('scroll', syncScroll);
     const tick = (time: number) => lenis.raf(time * 1000);
     gsap.ticker.add(tick);
-    gsap.ticker.lagSmoothing(0);
+    gsap.ticker.lagSmoothing(500, 33);
 
     // Ensure ScrollTrigger geometry matches once main sections mount
     const refreshTimer = window.setTimeout(() => {
@@ -99,6 +109,7 @@ export function App() {
 
     return () => {
       window.clearTimeout(refreshTimer);
+      registerTargetScroller(null);
       lenis.off('scroll', syncScroll);
       gsap.ticker.remove(tick);
       lenis.destroy();

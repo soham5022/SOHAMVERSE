@@ -1,14 +1,51 @@
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SpriteSheetCanvas } from './SpriteSheetCanvas';
 import { Cameo } from './Cameo';
 
-gsap.registerPlugin(ScrollTrigger);
+// Pause every tween/timeline inside an off-screen scene while retaining its playhead.
+function useActors(setup: () => void) {
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const context = gsap.context(setup, el);
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let visible = false;
+
+    const sync = () => {
+      const pause = !visible || motion.matches || document.hidden;
+      for (const tween of context.getTweens()) {
+        if (tween.parent instanceof gsap.core.Timeline && tween.parent !== gsap.globalTimeline) {
+          tween.parent.paused(pause);
+        } else {
+          tween.paused(pause);
+        }
+      }
+    };
+
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = Boolean(entry?.isIntersecting);
+      sync();
+    });
+    observer.observe(el);
+    sync();
+    motion.addEventListener('change', sync);
+    document.addEventListener('visibilitychange', sync);
+
+    return () => {
+      observer.disconnect();
+      motion.removeEventListener('change', sync);
+      document.removeEventListener('visibilitychange', sync);
+      context.revert();
+    };
+  }, []);
+
+  return root;
+}
 
 /**
- * Interactive buddy that pops out smoothly when a user hovers/focuses/taps a title or button.
- * Keeps resting canvas clutter-free while making UI typography & buttons come alive on interaction.
+ * Interactive buddy that pops out cleanly when hovering/focusing/tapping a title or button.
  */
 export function InteractiveTitleBuddy({
   active,
@@ -55,48 +92,43 @@ export function InteractiveTitleBuddy({
 /**
  * Hero Sky Ensemble:
  * Occasional Doraemon bamboo-copter cruise across top sky (rests offscreen between passes),
- * plus a calm high-altitude Pidgeot entrance so sky storytelling stays focused & uncluttered.
+ * plus an occasional calm high-altitude Pidgeot entrance.
  */
 export function HeroSkyActors() {
   const doraemonRef = useRef<HTMLDivElement>(null);
   const pidgeotRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      // Occasional scenic flyby: glides across sky on arrival, exits offscreen right, waits calmly before next cameo
-      if (doraemonRef.current) {
-        const tl = gsap.timeline({ repeat: -1, repeatDelay: 11, delay: 0.6 });
-        tl.fromTo(
-          doraemonRef.current,
-          { x: '-16vw', y: 0, opacity: 1 },
-          { x: '108vw', y: 24, duration: 12.5, ease: 'power1.inOut' }
-        );
-        gsap.to(doraemonRef.current, {
-          y: '+=12',
-          duration: 3.2,
-          repeat: -1,
-          yoyo: true,
-          ease: 'sine.inOut',
-        });
-      }
+  const layerRef = useActors(() => {
+    if (doraemonRef.current) {
+      const tl = gsap.timeline({ repeat: -1, repeatDelay: 12, delay: 0.6 });
+      tl.fromTo(
+        doraemonRef.current,
+        { xPercent: -105, x: 0, y: 0, opacity: 1 },
+        { x: '104vw', xPercent: 0, y: 24, duration: 14, ease: 'power1.inOut' }
+      );
+      gsap.to(doraemonRef.current, {
+        y: '+=12',
+        duration: 3.4,
+        repeat: -1,
+        yoyo: true,
+        ease: 'sine.inOut',
+      });
+    }
 
-      // Gentle entrance from top-right sky margin, lingers, then tucks offscreen
-      if (pidgeotRef.current) {
-        const tl = gsap.timeline({ repeat: -1, repeatDelay: 14, delay: 4.2 });
-        tl.fromTo(
-          pidgeotRef.current,
-          { x: '18vw', y: -12, opacity: 0 },
-          { x: 0, y: 0, opacity: 0.9, duration: 1.6, ease: 'power2.out' }
-        )
-          .to(pidgeotRef.current, { x: -16, y: 8, duration: 4.5, ease: 'sine.inOut' })
-          .to(pidgeotRef.current, { x: '22vw', y: -18, opacity: 0, duration: 1.4, ease: 'power2.in' });
-      }
-    });
-    return () => ctx.revert();
-  }, []);
+    if (pidgeotRef.current) {
+      const tl = gsap.timeline({ repeat: -1, repeatDelay: 14, delay: 4.5 });
+      tl.fromTo(
+        pidgeotRef.current,
+        { x: '18vw', y: -12, opacity: 0 },
+        { x: 0, y: 0, opacity: 0.9, duration: 1.6, ease: 'power2.out' }
+      )
+        .to(pidgeotRef.current, { x: -16, y: 8, duration: 4.6, ease: 'sine.inOut' })
+        .to(pidgeotRef.current, { x: '22vw', y: -18, opacity: 0, duration: 1.4, ease: 'power2.in' });
+    }
+  });
 
   return (
-    <div className="pointer-events-none absolute inset-0 overflow-hidden select-none z-10" aria-hidden="true">
+    <div ref={layerRef} className="pointer-events-none absolute inset-0 overflow-hidden select-none z-10" aria-hidden="true">
       <div ref={doraemonRef} className="absolute top-[10%] left-0 w-28 sm:w-40 md:w-44">
         <SpriteSheetCanvas
           src="/assets/sprites-v2/doraemon_fly_sheet.webp"
@@ -115,44 +147,30 @@ export function HeroSkyActors() {
 
 /**
  * Bedroom Origin Actors:
- * Occasional Shinchan doorway peek on scroll arrival & calm Eevee bedside companion.
+ * Occasional Shinchan doorway peek & calm Eevee companion (paused automatically when offscreen).
  */
 export function StoryActors() {
-  const sectionHostRef = useRef<HTMLDivElement>(null);
   const shinchanRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      if (shinchanRef.current && sectionHostRef.current) {
-        const tl = gsap.timeline({
-          repeat: -1,
-          repeatDelay: 12,
-          scrollTrigger: {
-            trigger: sectionHostRef.current,
-            start: 'top 75%',
-            once: true,
-          },
-        });
-        tl.fromTo(shinchanRef.current, { x: 160, opacity: 0 }, { x: 12, opacity: 1, duration: 1.2, ease: 'power2.out' })
-          .to(shinchanRef.current, { x: 12, duration: 3.4 })
-          .to(shinchanRef.current, { x: 160, opacity: 0, duration: 1.1, ease: 'power2.in' });
-      }
-    });
-    return () => ctx.revert();
-  }, []);
+  const layerRef = useActors(() => {
+    if (shinchanRef.current) {
+      const tl = gsap.timeline({ repeat: -1, repeatDelay: 12, delay: 0.4 });
+      tl.fromTo(shinchanRef.current, { x: 160, opacity: 0 }, { x: 12, opacity: 1, duration: 1.25, ease: 'power2.out' })
+        .to(shinchanRef.current, { x: 12, duration: 3.4 })
+        .to(shinchanRef.current, { x: 160, opacity: 0, duration: 1.15, ease: 'power2.in' });
+    }
+  });
 
   return (
     <div
-      ref={sectionHostRef}
+      ref={layerRef}
       className="pointer-events-none absolute inset-0 overflow-hidden select-none z-10"
       aria-hidden="true"
     >
-      {/* Calm bedside companion near chapter title */}
       <div className="hidden sm:block absolute top-[7%] right-[12%] opacity-95">
         <Cameo id="eevee" size={84} />
       </div>
 
-      {/* Occasional doorway peek */}
       <div ref={shinchanRef} className="absolute top-[46%] right-0 w-32 sm:w-44 opacity-0">
         <SpriteSheetCanvas
           src="/assets/sprites-v2/shinchan_dance_sheet.webp"
@@ -167,13 +185,14 @@ export function StoryActors() {
 
 /**
  * Superpowers Arena Actors:
- * Power Rangers & Ben 10 pulse in direct sync whenever the visitor triggers a skill transformation.
+ * Power Rangers & Ben 10 pulse in sync whenever the visitor triggers a skill transformation.
  */
 export function SuperpowerActors({ transformPulseKey }: { transformPulseKey: number }) {
   const rangersRef = useRef<HTMLDivElement>(null);
   const ben10Ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const ctx = gsap.context(() => {
       if (rangersRef.current) {
         gsap.fromTo(
@@ -218,36 +237,24 @@ export function SuperpowerActors({ transformPulseKey }: { transformPulseKey: num
 
 /**
  * Projects World Actors:
- * Occasional Motu & Patlu cameo pass across the bottom expedition path (enters, jogs across, exits calmly).
+ * Occasional Motu & Patlu cameo pass across the bottom expedition path (pauses when offscreen).
  */
 export function AdventuresActors() {
-  const hostRef = useRef<HTMLDivElement>(null);
   const motuPatluRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      if (motuPatluRef.current && hostRef.current) {
-        const tl = gsap.timeline({
-          repeat: -1,
-          repeatDelay: 15,
-          scrollTrigger: {
-            trigger: hostRef.current,
-            start: 'top 70%',
-            once: true,
-          },
-        });
-        tl.fromTo(
-          motuPatluRef.current,
-          { x: '-18vw', opacity: 0 },
-          { x: '106vw', opacity: 1, duration: 11.5, ease: 'power1.inOut' }
-        );
-      }
-    });
-    return () => ctx.revert();
-  }, []);
+  const layerRef = useActors(() => {
+    if (motuPatluRef.current) {
+      const tl = gsap.timeline({ repeat: -1, repeatDelay: 15, delay: 0.5 });
+      tl.fromTo(
+        motuPatluRef.current,
+        { xPercent: -105, x: 0, opacity: 0 },
+        { x: '104vw', xPercent: 0, opacity: 1, duration: 12.5, ease: 'power1.inOut' }
+      );
+    }
+  });
 
   return (
-    <div ref={hostRef} className="pointer-events-none absolute inset-0 overflow-hidden select-none z-10" aria-hidden="true">
+    <div ref={layerRef} className="pointer-events-none absolute inset-0 overflow-hidden select-none z-10" aria-hidden="true">
       <div ref={motuPatluRef} className="absolute bottom-2 left-0 w-36 sm:w-48 opacity-0">
         <SpriteSheetCanvas
           src="/assets/sprites-v2/motu_patlu_run_sheet.webp"
@@ -268,6 +275,7 @@ export function AchievementsActors({ exhibitKey }: { exhibitKey: string }) {
   const doramiRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const ctx = gsap.context(() => {
       if (doramiRef.current) {
         gsap.fromTo(
@@ -291,36 +299,24 @@ export function AchievementsActors({ exhibitKey }: { exhibitKey: string }) {
 
 /**
  * Sunset Finale Actors:
- * Peaceful Squirtle watching dusk & occasional Zig/Sharko sunset pass (zero non-stop loop overload).
+ * Peaceful Squirtle watching dusk & occasional Zig/Sharko sunset pass (pauses when offscreen).
  */
 export function ContactActors() {
-  const hostRef = useRef<HTMLDivElement>(null);
   const zigSharkoRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      if (zigSharkoRef.current && hostRef.current) {
-        const tl = gsap.timeline({
-          repeat: -1,
-          repeatDelay: 16,
-          scrollTrigger: {
-            trigger: hostRef.current,
-            start: 'top 75%',
-            once: true,
-          },
-        });
-        tl.fromTo(
-          zigSharkoRef.current,
-          { x: '-18vw', opacity: 0 },
-          { x: '106vw', opacity: 1, duration: 11, ease: 'power1.inOut' }
-        );
-      }
-    });
-    return () => ctx.revert();
-  }, []);
+  const layerRef = useActors(() => {
+    if (zigSharkoRef.current) {
+      const tl = gsap.timeline({ repeat: -1, repeatDelay: 16, delay: 0.5 });
+      tl.fromTo(
+        zigSharkoRef.current,
+        { xPercent: -105, x: 0, opacity: 0 },
+        { x: '104vw', xPercent: 0, opacity: 1, duration: 12, ease: 'power1.inOut' }
+      );
+    }
+  });
 
   return (
-    <div ref={hostRef} className="pointer-events-none absolute inset-0 overflow-hidden select-none z-10" aria-hidden="true">
+    <div ref={layerRef} className="pointer-events-none absolute inset-0 overflow-hidden select-none z-10" aria-hidden="true">
       <div className="hidden sm:block absolute top-[12%] left-[3%] opacity-90">
         <Cameo id="squirtle" size={78} />
       </div>

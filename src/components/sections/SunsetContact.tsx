@@ -59,6 +59,8 @@ export function SunsetContact({
     >
       {/* Chapter 06 Distinct Environment: Sunlit Coastal Hilltop Bench */}
       <img
+        loading="lazy"
+        decoding="async"
         src="/assets/scenes/scene-sunset-hilltop.webp"
         alt=""
         className="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-28 mix-blend-multiply z-0"

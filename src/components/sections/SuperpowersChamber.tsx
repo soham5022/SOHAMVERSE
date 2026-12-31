@@ -53,6 +53,8 @@ export function SuperpowersChamber({ collected, onCollect }: SuperpowersChamberP
     >
       {/* Chapter 03 Distinct Environment: Futuristic Golden Transformation Arena */}
       <img
+        loading="lazy"
+        decoding="async"
         src="/assets/scenes/scene-transformation-arena.webp"
         alt=""
         className="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-18 mix-blend-multiply z-0"

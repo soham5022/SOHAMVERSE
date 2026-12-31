@@ -23,7 +23,7 @@ export function SpeedLinesCanvas({
 
     let rafId = 0;
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = 1;
       canvas.width = canvas.offsetWidth * dpr;
       canvas.height = canvas.offsetHeight * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -39,7 +39,10 @@ export function SpeedLinesCanvas({
       len: 0.18 + Math.random() * 0.35,
     }));
 
-    const render = () => {
+    let previous = 0;
+    const render = (now: number) => {
+      const step = Math.min(2, (now - previous) * 0.026);
+      previous = now;
       const w = canvas.offsetWidth;
       const h = canvas.offsetHeight;
       ctx.clearRect(0, 0, w, h);
@@ -50,7 +53,7 @@ export function SpeedLinesCanvas({
       ctx.strokeStyle = color;
       ctx.lineCap = 'round';
       for (const line of lines) {
-        line.dist += line.speed;
+        line.dist += line.speed * step;
         if (line.dist > 1) line.dist = 0.18 + Math.random() * 0.15;
         const r1 = line.dist * maxR;
         const r2 = (line.dist + line.len) * maxR;
@@ -99,7 +102,7 @@ export function AmbientParticlesCanvas({
     let isVisible = false;
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const dpr = 1;
       canvas.width = canvas.offsetWidth * dpr;
       canvas.height = canvas.offsetHeight * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -127,18 +130,23 @@ export function AmbientParticlesCanvas({
           : '#FFD52E',
     }));
 
+    let lastTime = 0;
     const render = (time: number) => {
       if (!isVisible || document.hidden || motion.matches) {
         rafId = 0;
         return;
       }
-      const w = canvas.offsetWidth;
-      const h = canvas.offsetHeight;
+      const elapsed = time - lastTime;
+      if (elapsed < 32) { rafId = requestAnimationFrame(render); return; }
+      const step = Math.min(elapsed, 64) * 0.042;
+      lastTime = time;
+      const w = canvas.width;
+      const h = canvas.height;
       ctx.clearRect(0, 0, w, h);
 
       for (const p of particles) {
-        p.x += p.vx;
-        p.y += p.vy + Math.sin(time * 0.0012 + p.phase) * 0.00016;
+        p.x += step * p.vx;
+        p.y += step * (p.vy + Math.sin(time * 0.0012 + p.phase) * 0.00016);
         if (p.x > 1.05) p.x = -0.05;
         if (p.x < -0.05) p.x = 1.05;
         if (p.y > 1.05) p.y = -0.05;
@@ -196,7 +204,7 @@ export function AmbientParticlesCanvas({
         isVisible = Boolean(entry?.isIntersecting);
         syncLoop();
       },
-      { rootMargin: '120px' }
+      { rootMargin: '0px' }
     );
     observer.observe(canvas);
     document.addEventListener('visibilitychange', syncLoop);
