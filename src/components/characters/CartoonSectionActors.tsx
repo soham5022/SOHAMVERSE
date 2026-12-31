@@ -87,8 +87,8 @@ export function HeroSkyActors() {
         />
       </div>
 
-      {/* Tiny lower-left companion butterfly */}
-      <div ref={butterfreeRef} className="hidden sm:block absolute bottom-[27%] left-[5%]">
+      {/* Keep the butterfly in the gap between desktop text columns */}
+      <div ref={butterfreeRef} className="hidden lg:block absolute bottom-[27%] left-[46%]">
         <Cameo id="butterfree" size={50} />
       </div>
 
