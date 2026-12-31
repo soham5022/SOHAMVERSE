@@ -9,19 +9,17 @@ interface KineticRevealProps {
   delay?: number;
   direction?: 'up' | 'down' | 'left' | 'right';
   immediate?: boolean;
-  rackFocus?: boolean;
   className?: string;
 }
 
 /**
- * GSAP slide-in / drop-in container with optional Depth-of-Field Rack Focus blur pull.
+ * Smooth compositor-only slide-in container tuned to comfortable cinematic timing.
  */
 export function KineticReveal({
   children,
   delay = 0,
   direction = 'up',
   immediate = false,
-  rackFocus = true,
   className = '',
 }: KineticRevealProps) {
   const ref = useRef<HTMLDivElement>(null);
@@ -31,14 +29,13 @@ export function KineticReveal({
     if (!el) return;
 
     const offsets = {
-      up: { y: 36, x: 0 },
-      down: { y: -36, x: 0 },
-      left: { x: 46, y: 0 },
-      right: { x: -46, y: 0 },
+      up: { y: 24, x: 0 },
+      down: { y: -24, x: 0 },
+      left: { x: 28, y: 0 },
+      right: { x: -28, y: 0 },
     };
 
     const { x, y } = offsets[direction];
-    const fromFilter = rackFocus ? 'blur(8px)' : 'blur(0px)';
 
     const ctx = gsap.context(() => {
       const toVars: gsap.TweenVars = {
@@ -46,10 +43,9 @@ export function KineticReveal({
         x: 0,
         y: 0,
         scale: 1,
-        filter: 'blur(0px)',
-        duration: 0.78,
+        duration: 1.0,
         delay,
-        ease: 'power3.out',
+        ease: 'power2.out',
       };
 
       if (!immediate) {
@@ -60,14 +56,14 @@ export function KineticReveal({
         };
       }
 
-      gsap.fromTo(el, { opacity: 0, x, y, scale: 0.96, filter: fromFilter }, toVars);
+      gsap.fromTo(el, { opacity: 0, x, y, scale: 0.98 }, toVars);
     }, ref);
 
     return () => ctx.revert();
-  }, [delay, direction, immediate, rackFocus]);
+  }, [delay, direction, immediate]);
 
   return (
-    <div ref={ref} className={`will-change-transform ${className}`}>
+    <div ref={ref} className={className}>
       {children}
     </div>
   );
@@ -81,7 +77,7 @@ interface KineticWordDropProps {
 }
 
 /**
- * Splits a display headline into words dropping in with optical rack-focus blur pull.
+ * Splits a display headline into words entering smoothly at natural stagger cadence.
  */
 export function KineticWordDrop({
   text,
@@ -100,13 +96,11 @@ export function KineticWordDrop({
     const ctx = gsap.context(() => {
       const animVars: gsap.TweenVars = {
         y: 0,
-        rotateX: 0,
         opacity: 1,
-        filter: 'blur(0px)',
-        letterSpacing: '0.04em',
-        duration: 0.85,
-        stagger: 0.09,
-        ease: 'back.out(1.4)',
+        scale: 1,
+        duration: 1.05,
+        stagger: 0.12,
+        ease: 'power3.out',
       };
 
       if (!immediate) {
@@ -116,29 +110,23 @@ export function KineticWordDrop({
           once: true,
         };
       } else {
-        animVars.delay = 0.08;
+        animVars.delay = 0.12;
       }
 
-      gsap.fromTo(
-        targets,
-        { y: -48, rotateX: -38, opacity: 0, filter: 'blur(10px)', letterSpacing: '0.12em' },
-        animVars
-      );
+      gsap.fromTo(targets, { y: -26, opacity: 0, scale: 0.96 }, animVars);
     }, containerRef);
 
     return () => ctx.revert();
   }, [immediate, text]);
 
   return (
-    <div ref={containerRef} className={`flex flex-wrap gap-x-3 sm:gap-x-5 [perspective:800px] ${className}`}>
+    <div ref={containerRef} className={`flex flex-wrap gap-x-3 sm:gap-x-5 ${className}`}>
       {words.map((word, i) => {
         const isLast = highlightLast && i === words.length - 1;
         return (
           <span
             key={`${word}-${i}`}
-            className={`kinetic-word inline-block will-change-transform ${
-              isLast ? 'text-[#D97706]' : ''
-            }`}
+            className={`kinetic-word inline-block ${isLast ? 'text-[#D97706]' : ''}`}
           >
             {word}
           </span>
@@ -149,7 +137,7 @@ export function KineticWordDrop({
 }
 
 /**
- * Character-by-character animated hero title with squash-and-stretch overshoot & hover bounce.
+ * Character-by-character hero title with measured bounce & hover lift.
  */
 export function KineticLetterWave({
   text,
@@ -173,17 +161,16 @@ export function KineticLetterWave({
         scaleX: 1,
         rotate: 0,
         opacity: 1,
-        filter: 'blur(0px)',
-        duration: 0.72,
-        stagger: 0.055,
-        ease: 'elastic.out(1, 0.55)',
+        duration: 0.95,
+        stagger: 0.07,
+        ease: 'back.out(1.25)',
       };
       if (!immediate) {
         vars.scrollTrigger = { trigger: el, start: 'top 90%', once: true };
       }
       gsap.fromTo(
         chars,
-        { y: -64, scaleY: 1.28, scaleX: 0.78, rotate: -8, opacity: 0, filter: 'blur(6px)' },
+        { y: -38, scaleY: 1.16, scaleX: 0.88, rotate: -4, opacity: 0 },
         vars
       );
     }, ref);
@@ -195,7 +182,7 @@ export function KineticLetterWave({
       {text.split('').map((ch, idx) => (
         <span
           key={`${ch}-${idx}`}
-          className="kinetic-char inline-block hover:-translate-y-2 hover:scale-110 transition-transform duration-150 will-change-transform"
+          className="kinetic-char inline-block hover:-translate-y-1.5 hover:scale-105 transition-transform duration-200"
         >
           {ch === ' ' ? '\u00A0' : ch}
         </span>
@@ -205,12 +192,12 @@ export function KineticLetterWave({
 }
 
 /**
- * Live scene typewriter text with blinking editorial cursor.
+ * Live scene typewriter text paced for comfortable storytelling speed.
  */
 export function TypewriterSceneLine({
   text,
-  speedMs = 28,
-  startDelayMs = 450,
+  speedMs = 50,
+  startDelayMs = 680,
   className = '',
 }: {
   text: string;
@@ -249,7 +236,7 @@ export function TypewriterSceneLine({
 }
 
 /**
- * Scroll-scrubbed horizontal kinetic drift for atmospheric background type-in-the-scene.
+ * Scroll-scrubbed horizontal drift for background scene typography, synced smoothly with Lenis.
  */
 export function KineticScrubDrift({
   children,
@@ -268,15 +255,15 @@ export function KineticScrubDrift({
     const ctx = gsap.context(() => {
       gsap.fromTo(
         el,
-        { xPercent: -6 * direction },
+        { xPercent: -4 * direction },
         {
-          xPercent: 6 * direction,
+          xPercent: 4 * direction,
           ease: 'none',
           scrollTrigger: {
             trigger: el,
             start: 'top bottom',
             end: 'bottom top',
-            scrub: 0.7,
+            scrub: 1.15,
           },
         }
       );
@@ -292,7 +279,7 @@ export function KineticScrubDrift({
 }
 
 /**
- * Scroll Camera dolly & perspective wrapper giving genuine scroll-camera depth across sections.
+ * Lightweight GPU-only scroll camera push-in across sections without costly 3D layer re-rasterization.
  */
 export function ScrollCameraFrame({
   children,
@@ -309,17 +296,16 @@ export function ScrollCameraFrame({
     const ctx = gsap.context(() => {
       gsap.fromTo(
         el,
-        { scale: 0.965, y: 26, rotateX: 2.2 },
+        { scale: 0.985, y: 20 },
         {
           scale: 1,
           y: 0,
-          rotateX: 0,
           ease: 'none',
           scrollTrigger: {
             trigger: el,
-            start: 'top 95%',
-            end: 'top 35%',
-            scrub: 0.65,
+            start: 'top 94%',
+            end: 'top 42%',
+            scrub: 1.05,
           },
         }
       );
@@ -328,7 +314,7 @@ export function ScrollCameraFrame({
   }, []);
 
   return (
-    <div ref={ref} className={`[perspective:1200px] will-change-transform ${className}`}>
+    <div ref={ref} className={className}>
       {children}
     </div>
   );

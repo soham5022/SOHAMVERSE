@@ -1,5 +1,7 @@
+import { useEffect, useRef } from 'react';
 import { ArrowDownRight, Play } from 'lucide-react';
 import { PROFILE_DATA } from '../../data/portfolioData';
+import { subscribeScrollMetrics } from '../../utils/scrollState';
 import { AmbientParticlesCanvas } from '../fx/CartoonFX';
 import { Hero3DGlassStage } from '../fx/ThreeStages';
 import {
@@ -14,16 +16,29 @@ import { soundEngine } from '../../audio/soundEngine';
 interface HeroPosterProps {
   onStartExploring: () => void;
   onReplayIntro: () => void;
-  scrollProgress: number;
 }
 
 export function HeroPoster({
   onStartExploring,
   onReplayIntro,
-  scrollProgress,
 }: HeroPosterProps) {
-  // Hero scroll ratio (0 at top -> 1 by end of hero viewport)
-  const heroScrollRatio = Math.min(1, scrollProgress * 4.5);
+  const bgRef = useRef<HTMLImageElement>(null);
+  const bokehRef = useRef<HTMLDivElement>(null);
+  const centerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    return subscribeScrollMetrics((_, heroRatio) => {
+      if (bgRef.current) {
+        bgRef.current.style.transform = `translate3d(0, ${heroRatio * 42}px, 0) scale(${1.04 + heroRatio * 0.06})`;
+      }
+      if (bokehRef.current) {
+        bokehRef.current.style.transform = `translate3d(0, ${heroRatio * -64}px, 0)`;
+      }
+      if (centerRef.current) {
+        centerRef.current.style.transform = `translate3d(0, ${heroRatio * -22}px, 0) scale(${1 - heroRatio * 0.03})`;
+      }
+    });
+  }, []);
 
   return (
     <section
@@ -34,14 +49,13 @@ export function HeroPoster({
           'radial-gradient(circle at 72% 35%, #FFD52E 0%, #FDE68A 42%, #FEF3C7 74%, #FFFDF0 100%)',
       }}
     >
-      {/* Full-Bleed Atmospheric Landscape Backdrop with Optical Depth-of-Field Softness */}
+      {/* Full-Bleed Atmospheric Landscape Backdrop (GPU translate3d only — zero blur stall) */}
       <img
+        ref={bgRef}
         src="/assets/scenes/scene-navi-mumbai-landscape.webp"
         alt=""
-        className="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-18 mix-blend-multiply blur-[2.5px] scale-105 z-0"
-        style={{
-          transform: `translate3d(0, ${heroScrollRatio * 48}px, 0) scale(${1.05 + heroScrollRatio * 0.08})`,
-        }}
+        className="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-15 mix-blend-multiply z-0"
+        style={{ transform: 'scale(1.04)' }}
       />
 
       {/* Giant Scroll-Scrubbed Scene Typography Behind Foreground */}
@@ -54,24 +68,24 @@ export function HeroPoster({
       </div>
 
       {/* 3D Floating Golden Scene + 3D Typography ("DREAM", "CREATE", "ENGINEER") + Scroll Camera */}
-      <Hero3DGlassStage scrollRatio={heroScrollRatio} className="absolute inset-0 w-full h-full z-0 opacity-95" />
+      <Hero3DGlassStage className="absolute inset-0 w-full h-full z-0 opacity-95" />
 
-      <AmbientParticlesCanvas mode="sparks" className="absolute inset-0 w-full h-full opacity-45 z-0" />
+      <AmbientParticlesCanvas mode="sparks" className="absolute inset-0 w-full h-full opacity-40 z-0" />
       <HeroSkyActors />
 
-      {/* Foreground Bokeh Lens Dust (DoF foreground blur layer moving slightly faster) */}
+      {/* Foreground Bokeh Depth Accent Layer */}
       <div
+        ref={bokehRef}
         className="pointer-events-none absolute inset-0 z-30 overflow-hidden"
-        style={{ transform: `translate3d(0, ${heroScrollRatio * -90}px, 0)` }}
         aria-hidden="true"
       >
-        <span className="absolute top-[22%] left-[8%] w-5 h-5 rounded-full bg-[#FFD52E]/55 blur-[4px]" />
-        <span className="absolute bottom-[28%] right-[24%] w-7 h-7 rounded-full bg-[#EA580C]/35 blur-[6px]" />
+        <span className="absolute top-[22%] left-[8%] w-5 h-5 rounded-full bg-[#FFD52E]/45" />
+        <span className="absolute bottom-[28%] right-[24%] w-7 h-7 rounded-full bg-[#EA580C]/25" />
       </div>
 
       {/* FULL-BLEED TOP CINEMA POSTER LEDGER BAR */}
       <div className="relative z-20 w-full px-5 sm:px-10 lg:px-14">
-        <KineticReveal immediate direction="down" delay={0.05}>
+        <KineticReveal immediate direction="down" delay={0.08}>
           <div className="border-b border-[#1C1406]/25 pb-3 flex flex-wrap items-center justify-between gap-2 text-[10px] sm:text-xs font-extrabold uppercase tracking-[0.26em] text-[#78350F]">
             <span>{PROFILE_DATA.brand} &mdash; SERIES PREMIERE // NAVI MUMBAI, IN</span>
             <span className="text-[#1C1406]">{PROFILE_DATA.tagline}</span>
@@ -80,12 +94,7 @@ export function HeroPoster({
       </div>
 
       {/* CENTER FULL-BLEED ASYMMETRIC POSTER TYPOGRAPHY */}
-      <div
-        className="relative z-20 w-full px-5 sm:px-10 lg:px-14 my-auto py-8 transition-transform duration-75"
-        style={{
-          transform: `translate3d(0, ${heroScrollRatio * -28}px, 0) scale(${1 - heroScrollRatio * 0.04})`,
-        }}
-      >
+      <div ref={centerRef} className="relative z-20 w-full px-5 sm:px-10 lg:px-14 my-auto py-8">
         <div className="mx-auto max-w-[1600px]">
           <h1 className="font-display text-[5.2rem] sm:text-[8.8rem] lg:text-[12.2rem] leading-[0.8] text-[#1C1406] gold-hero-shadow select-none">
             <KineticLetterWave text="SOHAM" immediate />
@@ -99,7 +108,7 @@ export function HeroPoster({
 
           <div className="mt-10 sm:mt-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-end border-t border-[#1C1406]/20 pt-6">
             <div className="lg:col-span-5">
-              <KineticReveal immediate direction="left" delay={0.28}>
+              <KineticReveal immediate direction="left" delay={0.32}>
                 <ol className="divide-y divide-[#1C1406]/15 border-b border-[#1C1406]/15">
                   {PROFILE_DATA.roles.map((role, idx) => (
                     <li
@@ -112,7 +121,7 @@ export function HeroPoster({
                   ))}
                 </ol>
                 <p className="mt-4 text-base sm:text-xl font-bold text-[#4A3B18] leading-snug italic min-h-[2.4rem]">
-                  &ldquo;<TypewriterSceneLine text={PROFILE_DATA.heroLine} startDelayMs={500} />&rdquo;
+                  &ldquo;<TypewriterSceneLine text={PROFILE_DATA.heroLine} speedMs={50} startDelayMs={680} />&rdquo;
                 </p>
               </KineticReveal>
             </div>
@@ -120,7 +129,7 @@ export function HeroPoster({
             <div className="hidden lg:block lg:col-span-2" />
 
             <div className="lg:col-span-5 flex flex-col lg:items-end lg:text-right gap-5">
-              <KineticReveal immediate direction="right" delay={0.32}>
+              <KineticReveal immediate direction="right" delay={0.36}>
                 <div className="space-y-1 text-xs sm:text-sm font-bold text-[#4A3B18]">
                   <div className="text-[10px] font-black uppercase tracking-[0.25em] text-[#B45309]">
                     IDENTITY // CREDENTIALS
@@ -137,7 +146,7 @@ export function HeroPoster({
                 </div>
               </KineticReveal>
 
-              <KineticReveal immediate direction="up" delay={0.44}>
+              <KineticReveal immediate direction="up" delay={0.48}>
                 <div className="flex flex-wrap items-center gap-6">
                   <button
                     type="button"

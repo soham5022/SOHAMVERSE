@@ -1,4 +1,6 @@
+import { useEffect, useRef } from 'react';
 import { ArrowUp, ArrowDown } from 'lucide-react';
+import { subscribeScrollMetrics } from '../../utils/scrollState';
 import { soundEngine } from '../../audio/soundEngine';
 
 export interface ChapterMeta {
@@ -18,20 +20,28 @@ export const CHAPTERS: ChapterMeta[] = [
 
 interface SectionPaginationProps {
   activeSection: string;
-  scrollProgress: number; // 0..1
   onNavigate: (id: string) => void;
 }
 
 export function SectionPagination({
   activeSection,
-  scrollProgress,
   onNavigate,
 }: SectionPaginationProps) {
+  const fillRef = useRef<HTMLDivElement>(null);
+
   const currentIdx = Math.max(
     0,
     CHAPTERS.findIndex((c) => c.id === activeSection)
   );
   const current = CHAPTERS[currentIdx];
+
+  useEffect(() => {
+    return subscribeScrollMetrics((progress) => {
+      if (fillRef.current) {
+        fillRef.current.style.transform = `scaleY(${progress})`;
+      }
+    });
+  }, []);
 
   const stepChapter = (dir: -1 | 1) => {
     const nextIdx = Math.min(CHAPTERS.length - 1, Math.max(0, currentIdx + dir));
@@ -60,11 +70,12 @@ export function SectionPagination({
 
           {/* Numbered Chapter Dots + Vertical Progress Track */}
           <div className="relative flex flex-col items-center gap-3 py-1">
-            {/* Progress Track Line */}
+            {/* GPU scaleY Progress Track Line (zero React re-renders) */}
             <div className="absolute top-2 bottom-2 w-[2px] bg-[#1C1406]/15 rounded-full overflow-hidden">
               <div
-                className="w-full bg-[#D97706] transition-all duration-150"
-                style={{ height: `${Math.round(scrollProgress * 100)}%` }}
+                ref={fillRef}
+                className="w-full h-full bg-[#D97706] origin-top will-change-transform"
+                style={{ transform: 'scaleY(0)' }}
               />
             </div>
 

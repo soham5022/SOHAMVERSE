@@ -18,6 +18,7 @@ import {
   ScrollCameraFrame,
 } from '../fx/KineticText';
 import { ContactActors } from '../characters/CartoonSectionActors';
+import { Cameo } from '../characters/Cameo';
 import { soundEngine } from '../../audio/soundEngine';
 
 interface SunsetContactProps {
@@ -188,6 +189,10 @@ export function SunsetContact({
       </ScrollCameraFrame>
 
       <footer className="relative z-20 mx-auto max-w-4xl w-full mt-16 pt-6 border-t border-[#FFFDF0]/20 text-center">
+        {/* Tom & Jerry peeking flush atop the footer rule */}
+        <div className="hidden sm:block absolute -top-[84px] right-4 pointer-events-none">
+          <Cameo id="tom_jerry" size={108} />
+        </div>
         <p className="font-display text-3xl sm:text-4xl tracking-[0.12em] text-[#FFD52E]">
           Created by Soham Magar.
         </p>

@@ -1,10 +1,10 @@
 # SOHAMVERSE — Test & Verification Report
 
-## Latest Automated Verification (Pagination, Full-Bleed Hero, 3D Type, DoF, Scroll Camera & Kinetic Text)
-- [x] `npm run build` (`tsc -b && vite build`) — Exited with code `0`; transformed `2189` modules cleanly in `14.91s` (`dist/index.html` `1.81 kB`, `dist/assets/index-DTsTxXIR.css` `75.34 kB`, JS bundles built with chunk warning noted on `three-vendor-DDonPz0u.js` `1,221.88 kB`).
-- [x] Asset & CSS Integrity Audit (`verify_build.py` + CSS check) — `STALE_CLASSES: []`, `ASSETS_VERIFIED: 20 MISSING_COUNT: 0`, CSS utilities (`ink-stamp`, `editorial-action`, `modal-vellum`, `scale-135`, `scale-115`, `aspect-[16/10]`, `opacity-18`, `blur-[2.5px]`) all generated.
-- [x] Vite Preview HTTP Smoke Check (`http://127.0.0.1:4182/`) — Verified `200 OK` with valid MIME types (no HTML fallbacks) across `/` (`text/html`), all `5` built JS/CSS bundles, all `20` `src/` `/assets/` references (including `/assets/intro/pokeball_effect.mp4`), and all `11` `.webp` sheets in `public/assets/sprites-v2/`.
-- [ ] Live headless browser visual render / runtime scroll check — Skipped because host Chrome remote debugging (`DevToolsActivePort`) is inactive in this environment.
+## Latest Automated Verification (Performance Sync, Varied Cartoon Scales/Positions, Calm Speeds & 18 Encore Cameos)
+- [x] `npm run build` (`tsc -b && vite build`) — Exited with code `0`; transformed `2191` modules cleanly in `16.40s` (`dist/index.html` `1.81 kB`, `dist/assets/index-BqtyPRKi.css` `74.76 kB`, chunk warning noted on `three-vendor-DXMw8fOa.js` `1,221.89 kB`).
+- [x] Asset, Cameo & CSS Integrity Audit (`verify_build.py` + Encore check) — `STALE_CLASSES: []`, `ASSETS_VERIFIED: 16 MISSING_COUNT: 0`, all `18` `public/encore/loops/*.webp` animations verified and CSS classes confirmed generated.
+- [x] Vite Preview HTTP Smoke Check (`http://127.0.0.1:4183/`) — Verified `200 OK` with valid MIME types (no HTML fallbacks) across `/` (`text/html`), all `5` built JS/CSS bundles, all `16` `src/` `/assets/` references (including `/assets/intro/pokeball_effect.mp4`), and all `18` `/encore/loops/*.webp` cameo animations.
+- [ ] Live headless browser visual/FPS inspection — Skipped because host Chrome remote debugging (`DevToolsActivePort`) is inactive in this environment.
 
 ## Previous Verification (`Sohamverse-Sprites-v2` Integration)
 - [x] `npm run build` (`tsc -b && vite build`) — Passed cleanly with 0 errors across 2,188 modules.

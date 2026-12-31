@@ -1,10 +1,11 @@
-import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Lenis from 'lenis';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ProjectEpisode } from './data/portfolioData';
 import { useSecretSequence } from './hooks/usePortfolioHooks';
 import { soundEngine } from './audio/soundEngine';
+import { updateScrollMetrics } from './utils/scrollState';
 import { CinematicIntro } from './components/intro/CinematicIntro';
 import { BroadcastNav } from './components/ui/BroadcastNav';
 import { CHAPTERS, SectionPagination } from './components/ui/SectionPagination';
@@ -35,11 +36,12 @@ export function App() {
   const [showIntro, setShowIntro] = useState(true);
   const [muted, setMuted] = useState<boolean>(() => soundEngine.isMuted());
   const [activeSection, setActiveSection] = useState('home');
-  const [scrollProgress, setScrollProgress] = useState(0);
   const [quickPortfolioOpen, setQuickPortfolioOpen] = useState(false);
   const [activeCaseStudy, setActiveCaseStudy] = useState<ProjectEpisode | null>(null);
   const [treasureOpen, setTreasureOpen] = useState(false);
   const [bonusOpen, setBonusOpen] = useState(false);
+  const lenisRef = useRef<Lenis | null>(null);
+
   const [collectedIds, setCollectedIds] = useState<string[]>(() => {
     try {
       const saved = localStorage.getItem('sohamverse_shards');
@@ -60,31 +62,40 @@ export function App() {
     }, [])
   );
 
-  // Lenis Smooth Scroll + Global Scroll Camera Progress Tracker
+  // Single Lenis + GSAP Ticker loop with zero React re-renders during scroll
   useEffect(() => {
     if (showIntro) return;
     const lenis = new Lenis({
-      duration: 1.15,
+      duration: 1.35,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
-      touchMultiplier: 1.5,
+      touchMultiplier: 1.35,
     });
+    lenisRef.current = lenis;
 
-    const onScrollUpdate = () => {
+    const syncScroll = () => {
       ScrollTrigger.update();
       const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      setScrollProgress(Math.min(1, Math.max(0, window.scrollY / max)));
+      updateScrollMetrics(lenis.scroll, max);
     };
 
-    lenis.on('scroll', onScrollUpdate);
-    window.addEventListener('scroll', onScrollUpdate, { passive: true });
+    lenis.on('scroll', syncScroll);
     const tick = (time: number) => lenis.raf(time * 1000);
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
 
+    // Ensure ScrollTrigger geometry matches once main sections mount
+    const refreshTimer = window.setTimeout(() => {
+      ScrollTrigger.refresh();
+      syncScroll();
+    }, 120);
+
     return () => {
-      window.removeEventListener('scroll', onScrollUpdate);
+      window.clearTimeout(refreshTimer);
+      lenis.off('scroll', syncScroll);
       gsap.ticker.remove(tick);
       lenis.destroy();
+      lenisRef.current = null;
     };
   }, [showIntro]);
 
@@ -114,9 +125,15 @@ export function App() {
     return () => observers.forEach((o) => o.disconnect());
   }, [showIntro]);
 
-  const handleNavigate = (sectionId: string) => {
-    document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
-  };
+  const handleNavigate = useCallback((sectionId: string) => {
+    const target = document.getElementById(sectionId);
+    if (!target) return;
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(target, { duration: 1.25 });
+    } else {
+      target.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, []);
 
   // Keyboard PageUp / PageDown chapter pagination
   useEffect(() => {
@@ -131,9 +148,10 @@ export function App() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [showIntro, activeSection]);
+  }, [showIntro, activeSection, handleNavigate]);
 
   const handleReplayIntro = () => {
+    lenisRef.current?.scrollTo(0, { immediate: true });
     window.scrollTo({ top: 0, behavior: 'auto' });
     setShowIntro(true);
   };
@@ -174,7 +192,6 @@ export function App() {
 
           <SectionPagination
             activeSection={activeSection}
-            scrollProgress={scrollProgress}
             onNavigate={handleNavigate}
           />
 
@@ -184,7 +201,6 @@ export function App() {
             <HeroPoster
               onStartExploring={() => handleNavigate('story')}
               onReplayIntro={handleReplayIntro}
-              scrollProgress={scrollProgress}
             />
 
             <TornPaperDivider topColor="#FEF3C7" bottomColor="#FFF8D6" />

@@ -13,13 +13,13 @@ interface SpriteSheetCanvasProps {
 }
 
 /**
- * Renders a row-major transparent sprite sheet on an offscreen-aware HTML5 Canvas
- * at stylistic 12-24 FPS animation timing.
+ * Renders a row-major transparent sprite sheet on an offscreen-paused HTML5 Canvas
+ * locked to elapsed time so animations never drift, jitter, or waste CPU off-screen.
  */
 export function SpriteSheetCanvas({
   src,
   alt,
-  fps = 12,
+  fps = 7,
   cols = 3,
   rows = 2,
   frameWidth = 512,
@@ -36,16 +36,22 @@ export function SpriteSheetCanvas({
     if (!ctx) return;
 
     const totalFrames = cols * rows;
+    const cycleMs = (totalFrames * 1000) / Math.max(1, fps);
+    const frameStepMs = cycleMs / totalFrames;
     const img = new Image();
+    img.decoding = 'async';
     img.src = src;
 
-    let frame = 0;
-    let lastTime = 0;
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let currentFrame = -1;
+    let lastDrawTime = 0;
+    let startTime = 0;
     let rafId = 0;
-    let isVisible = true;
+    let isVisible = false;
 
     const drawFrame = (idx: number) => {
-      if (!img.complete || img.naturalWidth === 0) return;
+      if (!img.complete || img.naturalWidth === 0 || idx === currentFrame) return;
+      currentFrame = idx;
       const col = idx % cols;
       const row = Math.floor(idx / cols);
       ctx.clearRect(0, 0, frameWidth, frameHeight);
@@ -68,31 +74,57 @@ export function SpriteSheetCanvas({
       ctx.restore();
     };
 
-    img.onload = () => drawFrame(0);
+    const stopLoop = () => {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        isVisible = entries[0]?.isIntersecting ?? true;
-      },
-      { rootMargin: '120px' }
-    );
-    observer.observe(canvas);
-
-    const intervalMs = 1000 / fps;
     const loop = (now: number) => {
-      if (isVisible && now - lastTime >= intervalMs) {
-        lastTime = now - ((now - lastTime) % intervalMs);
-        frame = (frame + 1) % totalFrames;
-        drawFrame(frame);
+      if (!isVisible || document.hidden || motion.matches) {
+        rafId = 0;
+        return;
+      }
+      if (!startTime) startTime = now;
+      if (now - lastDrawTime >= frameStepMs * 0.9) {
+        lastDrawTime = now;
+        const elapsed = (now - startTime) % cycleMs;
+        const nextFrame = Math.floor((elapsed / cycleMs) * totalFrames) % totalFrames;
+        drawFrame(nextFrame);
       }
       rafId = requestAnimationFrame(loop);
     };
 
-    rafId = requestAnimationFrame(loop);
+    const syncLoop = () => {
+      if (isVisible && !document.hidden && !motion.matches) {
+        if (!rafId) rafId = requestAnimationFrame(loop);
+      } else {
+        stopLoop();
+      }
+    };
+
+    img.onload = () => {
+      drawFrame(0);
+      syncLoop();
+    };
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isVisible = Boolean(entry?.isIntersecting);
+        syncLoop();
+      },
+      { rootMargin: '140px' }
+    );
+    observer.observe(canvas);
+    document.addEventListener('visibilitychange', syncLoop);
+    motion.addEventListener('change', syncLoop);
 
     return () => {
-      cancelAnimationFrame(rafId);
+      stopLoop();
       observer.disconnect();
+      document.removeEventListener('visibilitychange', syncLoop);
+      motion.removeEventListener('change', syncLoop);
     };
   }, [src, fps, cols, rows, frameWidth, frameHeight, flipX]);
 

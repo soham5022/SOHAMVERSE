@@ -8,4 +8,6 @@
 | Full-Bleed Hero, 3D Type & DoF | Edge-to-edge hero in `HeroPoster.tsx`, `@react-three/drei` `<Text>` words (`DREAM`, `CREATE`, `ENGINEER`), Three.js fog/bokeh DoF, optical lens blur on distant background actors | Done |
 | Pagination & Scroll Camera | Fixed chapter pagination rail + mobile pill pager (`SectionPagination.tsx`), `PageUp`/`PageDown` chapter nav, GSAP ScrollTrigger `ScrollCameraFrame`, and scroll-linked 3D camera dolly | Done |
 | Kinetic Motion Typography | Rack-focus DoF reveal, `KineticLetterWave`, live `TypewriterSceneLine`, and `KineticScrubDrift` scene typography across chapters | Done |
-| Build & HTTP Verification | `tsc -b && vite build` (`2189` modules), asset/CSS audit (`20` src refs + `11` sprites-v2 WebPs), & Vite preview HTTP smoke test on port `4182` passed | Done |
+| Build & HTTP Verification | `tsc -b && vite build` (`2191` modules), asset/CSS audit (`16` src refs + `18` Encore WebPs), & Vite preview HTTP smoke test on port `4183` passed | Done |
+| 60-FPS Scroll & GPU Optimization | Removed scroll-tick React re-renders (`scrollState.ts`), synced Lenis + GSAP ScrollTrigger + Three.js, gated offscreen RAF/WebGL (`IntersectionObserver` + `frameloop="never"`), removed costly live CSS blur filters on moving layers | Done |
+| Encore Cameos & Scale Variety | Integrated all 18 animated WebP loops (`public/encore/loops/`, `Cameo.tsx`), varied cartoon sizes (`68px`–`240px`) & positions across scenes, aligned `tom_jerry` flush atop footer rule, and paced animations cleanly | Done |

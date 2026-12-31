@@ -104,7 +104,7 @@
 }
 
 .animate-paper-drift {
-  animation: paperDrift 6s ease-in-out infinite;
+  animation: paperDrift 8.5s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
