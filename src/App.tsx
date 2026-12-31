@@ -33,7 +33,11 @@ const BonusSceneModal = lazy(() =>
 gsap.registerPlugin(ScrollTrigger);
 
 export function App() {
-  const [showIntro, setShowIntro] = useState(true);
+  const [showIntro, setShowIntro] = useState(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+    try { return localStorage.getItem('sohamverse_intro_seen') !== 'true'; }
+    catch { return true; }
+  });
   const [muted, setMuted] = useState<boolean>(() => soundEngine.isMuted());
   const [activeSection, setActiveSection] = useState('home');
   const [quickPortfolioOpen, setQuickPortfolioOpen] = useState(false);
@@ -66,10 +70,10 @@ export function App() {
   useEffect(() => {
     if (showIntro) return;
     const lenis = new Lenis({
-      duration: 1.35,
+      duration: 0.9,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
-      touchMultiplier: 1.35,
+      touchMultiplier: 1,
     });
     lenisRef.current = lenis;
 
@@ -82,7 +86,7 @@ export function App() {
     lenis.on('scroll', syncScroll);
     const tick = (time: number) => lenis.raf(time * 1000);
     gsap.ticker.add(tick);
-    gsap.ticker.lagSmoothing(0);
+    gsap.ticker.lagSmoothing(500, 33);
 
     // Ensure ScrollTrigger geometry matches once main sections mount
     const refreshTimer = window.setTimeout(() => {

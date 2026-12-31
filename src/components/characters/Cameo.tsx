@@ -37,7 +37,7 @@ export function Cameo({
         near = Boolean(entry?.isIntersecting);
         update();
       },
-      { rootMargin: '140px' }
+      { rootMargin: '0px' }
     );
 
     watcher.observe(el);
@@ -55,7 +55,7 @@ export function Cameo({
     <span
       ref={anchorRef}
       aria-hidden={alt ? undefined : 'true'}
-      style={{ width: size, height: size }}
+      style={{ width: `min(${size}px, 16vw)`, aspectRatio: 1 }}
       className={`inline-block pointer-events-none select-none shrink-0 ${className}`}
     >
       {show && (

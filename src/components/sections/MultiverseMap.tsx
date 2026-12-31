@@ -125,6 +125,7 @@ export function MultiverseMap({
                       <KineticReveal direction="right">
                         <div className="relative border border-[#FFD52E]/40 overflow-hidden aspect-[16/10]">
                           <img
+                            loading="lazy" decoding="async"
                             src={ep.environmentImage}
                             alt={`${ep.title} environment`}
                             className="w-full h-full object-cover opacity-90"
@@ -166,6 +167,7 @@ export function MultiverseMap({
                           <SankalpAcademyBackdrop className="group-hover:scale-105 transition-transform duration-700" />
                         ) : (
                           <img
+                            loading="lazy" decoding="async"
                             src={ep.environmentImage}
                             alt={`${ep.title} illustrated environment`}
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
@@ -271,3 +273,4 @@ export function MultiverseMap({
     </section>
   );
 }
+
